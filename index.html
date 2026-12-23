@@ -751,7 +751,7 @@ const NEXT = ["Begin", "Safety check", "See the research", "Build my plan", "See
 
 function renderNav() {
   const busy = state.step > 0 && !state.status;
-  const items = [["consult", ui.armed ? "Tap again to clear" : "New consult", "＋"], ["pricing", "Pricing menu", "＄"], ["log", "Consult log", "☰"]];
+  const items = [["consult", ui.armed ? "Tap again to clear" : "Plan Builder", "＋"], ["pricing", "Pricing menu", "＄"], ["log", "Consult log", "☰"]];
   $("#nav").innerHTML = items.map(([v, label, ic]) => v === "consult"
     ? `<button class="nav ${ui.armed ? "warn" : ui.view === "consult" ? "on" : ""}" data-act="newconsult"><i>${ic}</i>${label}</button>${busy && ui.view !== "consult" ? `<button class="nav" data-act="view" data-v="consult"><i>↩</i>Back to ${esc(first() || "consult")}</button>` : ""}`
     : `<button class="nav ${ui.view === v ? "on" : ""}" data-act="view" data-v="${v}"><i>${ic}</i>${label}</button>`).join("");
