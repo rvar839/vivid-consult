@@ -408,7 +408,7 @@ const STEPS = ["Start", "Goals", "Health", "Evidence", "Plan", "Options", "Close
 /* ===================== state ===================== */
 let state = { step: 0, client: { first: "", last: "", phone: "", type: "new" }, provider: "", goals: [], when: "", flags: [], cleared: false,
               plan: {}, planFor: "", option: "", next: "", checks: {}, status: "", sheet: "" };
-let ui = { view: "consult", edit: false, q: "", armed: false };   // which page is showing; not part of the consult
+let ui = { view: "consult", edit: false, q: "", armed: false, rows: null, logState: "" };   // which page is showing; not part of the consult
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -548,6 +548,7 @@ function vStart() {
         <button data-act="type" data-v="new" class="${c.type === "new" ? "on" : ""}">New client</button>
         <button data-act="type" data-v="existing" class="${c.type === "existing" ? "on" : ""}">Existing client</button></div></div>
       <label class="field" style="margin-bottom:0"><span>YOUR PROVIDER TODAY</span><input id="f-prov" autocomplete="off" autocapitalize="words" placeholder="Provider name" value="${esc(state.provider)}"></label>
+      <div id="prior">${priorNote()}</div>
     </div></div>`;
 }
 
@@ -674,7 +675,7 @@ function vClose() {
           <div class="stack"><button class="btn" data-act="pdf">Create packet PDF</button>
           <button class="btn ghost" data-act="save" data-v="closed">Save as closed sale</button>
           <button class="btn ghost" data-act="save" data-v="followup">Not today · save for follow-up</button></div>
-          ${state.status ? `<p class="note" style="margin:12px 0 0;color:var(--good)">Saved to this device as ${state.status === "closed" ? "a closed sale" : "a follow-up"}.</p>` : ""}</div>
+          ${state.status ? `<p class="note" style="margin:12px 0 0;color:var(--good)">Saved to the shared consult log as ${state.status === "closed" ? "a closed sale" : "a follow-up"}.</p>` : ""}</div>
         <div class="card pad"><div class="eyebrow">Before they leave</div>
           ${tasks.map(t => `<button class="check ${state.checks[t[0]] ? "on" : ""}" data-act="check" data-id="${t[0]}" aria-pressed="${!!state.checks[t[0]]}"><i>✓</i><span>${t[1]}</span></button>`).join("")}</div>
       </div></div>`;
@@ -698,24 +699,32 @@ function vPricing() {
       return `<div class="row"><div><div class="nm">${p.name}</div><div class="why">${incl(p)} · regular ${money(full)}${full - p.price > 0 ? " · saves " + money(full - p.price) : ""}</div></div>${priceCell("p:" + p.id, p.price, "prepaid")}</div>`; }).join("")}</div>`;
 }
 
+function priorNote() {              // shown on the start screen when this phone number has a saved recommendation
+  const d = state.client.phone.replace(/\D/g, ""); if (d.length !== 10) return "";
+  const r = (ui.rows || []).find(x => x.phone === d); if (!r) return "";
+  return `<div class="hint" style="margin-top:16px"><b>Returning client: ${esc(r.last_name)}.</b> Last recommended ${esc(niceDate(r.updated_at))}: ${esc(r.recommended)} (${esc(r.plan_option)}, ${money(r.total_12mo)}).</div>`;
+}
+const niceDate = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); };
 function logList() {
-  const q = ui.q.trim().toLowerCase(), all = store.get("vivid.log.v1", []).slice().reverse();
-  const hits = q ? all.filter(r => (r.name + " " + r.phone + " " + r.phone.replace(/\D/g, "")).toLowerCase().includes(q)) : all;
-  if (!all.length) return '<p class="note">No consults saved on this device yet. They appear here when you save one on the last step.</p>';
+  if (ui.logState === "loading" && !ui.rows) return '<p class="note">Loading the consult log…</p>';
+  if (ui.logState === "error" && !ui.rows) return '<p class="note">Could not reach the consult log. Check the connection and open this page again.</p>';
+  const q = ui.q.trim().toLowerCase(), qd = q.replace(/\D/g, ""), all = ui.rows || [];
+  const hits = q ? all.filter(r => r.last_name.toLowerCase().includes(q) || (qd.length > 2 && r.phone.includes(qd))) : all;
+  if (!all.length) return '<p class="note">No consults saved yet. They appear here when you save one on the last step.</p>';
   if (!hits.length) return '<p class="note">No saved consult matches that name.</p>';
-  return hits.map(r => `<article class="card rec"><h3>${esc(r.name)} <span class="tag ${r.status === "closed" ? "good" : "warn"}">${r.status === "closed" ? "Closed sale" : "Follow-up"}</span></h3>
-    <div class="meta">${esc(r.phone)} · ${esc(r.date)} · ${r.type === "existing" ? "Existing client" : "New client"}${r.provider ? " · with " + esc(r.provider) : ""}</div>
-    <div class="kv"><span>Goals</span><b style="white-space:normal;text-align:right">${esc(r.goals)}</b></div>
-    <div class="kv"><span>Plan</span><b style="white-space:normal;text-align:right">${esc(r.plan)}</b></div>
-    <div class="kv"><span>${esc(r.option)}</span><b class="num">${money(r.total)} / 12 mo</b></div>
-    ${r.next ? `<div class="kv"><span>Next visit</span><b>${esc(r.next)}</b></div>` : ""}</article>`).join("");
+  return hits.map(r => `<article class="card rec"><h3>${esc(r.last_name)} <span class="tag ${r.status === "closed" ? "good" : "warn"}">${r.status === "closed" ? "Closed sale" : "Follow-up"}</span></h3>
+    <div class="meta">${esc(fmtPhone(r.phone))} · ${esc(niceDate(r.updated_at))} · ${r.client_type === "existing" ? "Existing client" : "New client"}${r.provider ? " · with " + esc(r.provider) : ""}</div>
+    <div class="kv"><span>Last recommended</span><b style="white-space:normal;text-align:right">${esc(r.recommended)}</b></div>
+    <div class="kv"><span>${esc(r.plan_option)}</span><b class="num">${money(r.total_12mo)} / 12 mo</b></div>
+    ${r.next_visit ? `<div class="kv"><span>Next visit</span><b>${esc(r.next_visit)}</b></div>` : ""}</article>`).join("");
 }
 function vLog() {
-  const n = store.get("vivid.log.v1", []).length;
+  const n = (ui.rows || []).length, pend = store.get("vivid.pending.v1", []).length;
   return `<div class="eyebrow">Consult log</div>
     <h1 class="title">Past consults</h1>
-    <p class="lede">${n} saved on this device. Name, mobile number, goals, plan and the option chosen; health answers are never saved.</p>
-    <input class="search" id="f-search" type="search" autocomplete="off" placeholder="Search by name or phone" value="${esc(ui.q)}" aria-label="Search consults by name">
+    <p class="lede">Shared across every device. Holds last name, mobile number and what was last recommended; health answers are never saved.</p>
+    ${pend ? `<div class="hint" style="margin:0 0 16px">${pend} consult${pend > 1 ? "s are" : " is"} waiting on this device to sync. <button class="btn small ghost" data-act="sync" style="margin-left:8px">Sync now</button></div>` : ""}
+    <input class="search" id="f-search" type="search" autocomplete="off" placeholder="Search by last name or phone" value="${esc(ui.q)}" aria-label="Search consults by last name">
     <div id="loglist">${logList()}</div>
     ${n ? '<button class="btn small ghost" data-act="copylog" style="margin-top:8px">Copy all as spreadsheet rows</button>' : ""}`;
 }
@@ -780,18 +789,38 @@ function toast(msg) { const t = document.createElement("div"); t.className = "to
 
 /* ===================== save ===================== */
 function planText() { return planIds().map(id => SERVICES[id].short + " x" + state.plan[id]).join(", "); }
-function saveConsult(status) {
+/* Shared consult log: saved through a server function that checks the passcode. Only last name, phone and the recommendation leave the device. */
+const API = "https://nwslmzkmpunwvgfqffqs.supabase.co/functions/v1/consult-log";
+async function api(action, extra) {
+  const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ action, code: store.get("vivid.code", "") }, extra || {})) });
+  if (res.status === 401) { lock(); throw new Error("locked"); }
+  if (!res.ok) throw new Error("server " + res.status);
+  return res.json();
+}
+async function loadLog() {
+  ui.logState = "loading";
+  try { ui.rows = (await api("list")).rows || []; ui.logState = "ok"; } catch (e) { ui.logState = "error"; }
+  if (ui.view === "log") { const L = $("#loglist"); if (L) render(); }
+  const P = $("#prior"); if (P) P.innerHTML = priorNote();
+}
+async function flushPending() {
+  let q = store.get("vivid.pending.v1", []);
+  while (q.length) { try { await api("save", { record: q[0] }); } catch (e) { break; } q = q.slice(1); store.set("vivid.pending.v1", q); }
+  return q.length;
+}
+async function saveConsult(status) {
   const { p, o } = chosen();
-  const rec = { id: state.client.phone.replace(/\D/g, "") + "-" + new Date().toLocaleDateString("en-CA"), date: new Date().toLocaleDateString("en-US"), name: fullName(), first: state.client.first.trim(), last: state.client.last.trim(), phone: state.client.phone,
-    type: state.client.type, provider: state.provider.trim(), goals: state.goals.map(g => goal(g).t).join(", "), plan: planText(), option: optionName(p), total: Math.round(o.total), next: state.next, status };
-  const log = store.get("vivid.log.v1", []).filter(r => r.id !== rec.id); log.push(rec);
-  if (store.set("vivid.log.v1", log)) { state.status = status; toast(status === "closed" ? "Saved as a closed sale" : "Saved for follow-up"); }
-  else toast("This browser would not save. Create the packet instead.");
+  const record = { phone: state.client.phone.replace(/\D/g, ""), last_name: state.client.last.trim(), recommended: planText(), plan_option: optionName(p),
+    total_12mo: Math.round(o.total), provider: state.provider.trim(), client_type: state.client.type, status, next_visit: state.next || null };
+  const q = store.get("vivid.pending.v1", []).filter(r => r.phone !== record.phone); q.push(record); store.set("vivid.pending.v1", q);
+  state.status = status; render();
+  const left = await flushPending();
+  if (!left) { toast(status === "closed" ? "Saved as a closed sale" : "Saved for follow-up"); loadLog(); }
+  else toast("No connection. Held on this device and will sync when back online.");
 }
 function copyLog() {
-  const log = store.get("vivid.log.v1", []);
-  const head = ["Date", "Name", "Phone", "Type", "Provider", "Goals", "Plan", "Option", "12-mo total", "Next visit", "Status"];
-  const rows = log.map(r => [r.date, r.name, r.phone, r.type, r.provider, r.goals, r.plan, r.option, r.total, r.next, r.status].map(v => String(v == null ? "" : v).replace(/\t/g, " ")).join("\t"));
+  const head = ["Last name", "Phone", "Last recommended", "Option", "12-mo total", "Provider", "Client type", "Status", "Next visit", "Updated"];
+  const rows = (ui.rows || []).map(r => [r.last_name, fmtPhone(r.phone), r.recommended, r.plan_option, r.total_12mo, r.provider, r.client_type, r.status, r.next_visit, niceDate(r.updated_at)].map(v => String(v == null ? "" : v).replace(/\t/g, " ")).join("\t"));
   const text = [head.join("\t")].concat(rows).join("\n");
   (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast("Copied. Paste into a spreadsheet."), () => toast("Copy was blocked in this browser."));
 }
@@ -882,9 +911,9 @@ document.addEventListener("click", e => {
   if (a === "side") { document.body.classList.toggle("sideopen"); return; }
   if (a === "view" || a === "newconsult" || a === "lock" || a === "editprices") {
     document.body.classList.remove("sideopen");
-    if (a === "lock") { store.set("vivid.unlocked", ""); document.body.classList.add("locked"); $("#g-code").value = ""; return; }
+    if (a === "lock") return lock();
     if (a === "editprices") { ui.edit = !ui.edit; render(); return; }
-    if (a === "view") { ui.view = v; ui.armed = false; }
+    if (a === "view") { ui.view = v; ui.armed = false; if (v === "log") { flushPending().then(loadLog); } }
     else {                                      // New consult: a second tap is needed if one is in progress and unsaved
       const busy = state.step > 0 && !state.status;
       if (busy && !ui.armed) { ui.armed = true; renderNav(); setTimeout(() => { ui.armed = false; renderNav(); }, 3500); return; }
@@ -906,6 +935,7 @@ document.addEventListener("click", e => {
   else if (a === "pdf") return makePacket();
   else if (a === "save") { saveConsult(v); }
   else if (a === "copylog") return copyLog();
+  else if (a === "sync") return flushPending().then(n => { toast(n ? "Still offline. Will keep trying." : "Synced."); loadLog(); });
   else if (a === "reset") return reset();
   const keepScroll = ["goal", "when", "flag", "clear", "qty", "option", "check", "type", "save"].includes(a), top = $("#main").scrollTop;
   render(); $("#main").scrollTop = keepScroll ? top : 0;
@@ -915,7 +945,7 @@ document.addEventListener("input", e => {
   if (t.id === "f-first") state.client.first = t.value;
   else if (t.id === "f-last") state.client.last = t.value;
   else if (t.id === "f-search") { ui.q = t.value; const L = $("#loglist"); if (L) L.innerHTML = logList(); return; }
-  else if (t.id === "f-phone") { t.value = fmtPhone(t.value); state.client.phone = t.value; }
+  else if (t.id === "f-phone") { t.value = fmtPhone(t.value); state.client.phone = t.value; const P = $("#prior"); if (P) P.innerHTML = priorNote(); }
   else if (t.id === "f-prov") { state.provider = t.value; store.set("vivid.provider", t.value); }
   else if (t.id === "f-next") state.next = t.value;
   else if (t.dataset.price) {
@@ -937,19 +967,20 @@ if (hot && hot.snapshot) hot.snapshot(() => { const s = Object.assign({}, state)
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
 
 /* ===================== passcode =====================
-   Keeps casual visitors out. The check runs in the browser, so it is a front-door lock, not strong security.
-   To change the passcode: SHA-256 of "vivid-consult:" + the new passcode in lower case, pasted below. */
-const PASS_HASH = "6685cff10b79ecfcb475b3e165ea6c956325d708d2543e38eebaf041496b2065";
-async function hashCode(code) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("vivid-consult:" + code.trim().toLowerCase()));
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-}
-if (store.get("vivid.unlocked", "") !== PASS_HASH) document.body.classList.add("locked");
+   Checked on the server; nothing about the passcode is in this file. The device remembers it until Lock is tapped. */
+function lock() { store.set("vivid.code", ""); ui.rows = null; document.body.classList.remove("sideopen"); document.body.classList.add("locked"); $("#g-code").value = ""; }
+function unlocked() { document.body.classList.remove("locked"); flushPending().then(loadLog); }
+if (store.get("vivid.code", "")) unlocked(); else document.body.classList.add("locked");
 $("#gate-form").addEventListener("submit", async e => {
-  e.preventDefault(); const err = $("#g-err");
-  if (!(window.crypto && crypto.subtle)) { err.textContent = "Open the https:// address to sign in."; return; }
-  if (await hashCode($("#g-code").value) === PASS_HASH) { store.set("vivid.unlocked", PASS_HASH); document.body.classList.remove("locked"); err.textContent = ""; $("#g-code").value = ""; }
-  else { err.textContent = "That passcode is not right."; $("#g-code").select(); }
+  e.preventDefault(); const err = $("#g-err"), code = $("#g-code").value.trim(); if (!code) return;
+  err.textContent = "Checking…";
+  try {
+    const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "check", code }) });
+    if (res.ok) { store.set("vivid.code", code); err.textContent = ""; $("#g-code").value = ""; unlocked(); }
+    else if (res.status === 429) err.textContent = "Too many tries. Wait 15 minutes and try again.";
+    else if (res.status === 401) { err.textContent = "That passcode is not right."; $("#g-code").select(); }
+    else err.textContent = "The server had a problem. Try again in a moment.";
+  } catch (x) { err.textContent = "Can't reach the server. Check the internet connection."; }
 });
 </script>
 </body>
