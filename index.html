@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vivid Consult</title>
-<meta name="claude:search" content="A step-by-step consultation tool for a medical spa, used on an iPad or iPhone with the client watching. Staff pick goals, run a quick safety screen, show study-backed results, build a treatment plan, compare membership, package and single-visit pricing, then make a take-home PDF packet. Warm ivory and bronze look with large tap targets. Also called a consult flow, treatment planner or sales consult app.">
+<meta name="claude:search" content="A passcode-protected, step-by-step consultation tool for a medical spa, used on an iPad or iPhone with the client watching. Staff pick goals, run a quick safety screen, show study-backed results, build a treatment plan, compare membership, package and single-visit pricing, then make a take-home PDF packet. A sidebar opens the pricing menu and a searchable log of past consults. Warm ivory and bronze look with large tap targets. Also called a consult flow, treatment planner or sales consult app.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vivid Consult">
 <meta name="theme-color" content="#F6F1EA">
@@ -34,7 +34,39 @@ h1,h2,h3{font-family:var(--display);font-weight:500;letter-spacing:-.01em;margin
 .num{font-variant-numeric:tabular-nums}
 
 /* shell */
-#app{display:flex;flex-direction:column;height:100dvh}
+#shell{display:flex;height:100dvh}
+body.locked #shell{display:none} body:not(.locked) #gate{display:none}
+#app{flex:1;min-width:0;display:flex;flex-direction:column;height:100dvh}
+.side{width:216px;flex:none;display:flex;flex-direction:column;gap:4px;height:100dvh;padding:calc(18px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));border-right:1px solid var(--line);background:var(--surface);z-index:40}
+.side .brand{padding:0 10px 20px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 12px;border-radius:12px;font-weight:600;font-size:15px;color:var(--muted);text-align:left}
+.nav i{font-style:normal;width:20px;text-align:center}
+.nav.on{background:var(--accent-soft);color:var(--accent)}
+.nav.warn{background:var(--warn-soft);color:var(--warn)}
+.side .sp{flex:1}
+.burger,.top .brand{display:none}
+.scrim{display:none}
+body.noflow .steps,body.noflow .tools,body.noflow .foot{visibility:hidden} body.noflow .foot{display:none}
+/* passcode */
+.gate{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:var(--bg)}
+.gate form{width:min(400px,100%);padding:30px 26px;text-align:center}
+.gate .brand{font-size:22px;margin-bottom:22px}
+.gate h1{font-size:28px;margin-bottom:6px}
+.gate input{width:100%;height:58px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);padding:0 16px;font-size:20px;text-align:center;outline:none;margin:18px 0 12px}
+.gate input:focus{border-color:var(--accent)}
+.gate .btn{width:100%}
+.gate .err{min-height:22px;margin-top:10px;color:var(--stop);font-size:14.5px;font-weight:600}
+/* pricing + log pages */
+.pmenu .row{grid-template-columns:1fr auto}
+.pmenu .row .amt{min-width:120px}
+.pmenu input{height:44px;width:110px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 10px;text-align:right}
+.search{width:100%;height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);padding:0 18px;font-size:18px;outline:none;margin-bottom:16px}
+.search:focus{border-color:var(--accent)}
+.rec{padding:18px 20px;margin-bottom:12px}
+.rec h3{font-size:22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rec .meta{font-size:14.5px;color:var(--muted);margin:4px 0 10px}
+.rec .kv{font-size:14.5px}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .top{display:flex;align-items:center;gap:14px;padding:calc(10px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:var(--bg)}
 .brand{font-family:var(--display);font-size:19px;letter-spacing:.16em;font-weight:600;white-space:nowrap}
 .brand small{display:block;font-family:var(--body);font-size:10px;letter-spacing:.22em;color:var(--muted);font-weight:600;margin-top:-2px}
@@ -166,6 +198,12 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:26px max(18
 .say{padding:14px 16px;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 12px 12px 0;margin:10px 0;font-size:15.5px}
 .logrow{padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px}
 
+@media (max-width:980px){
+  .side{position:fixed;left:0;top:0;transform:translateX(-102%);transition:transform .2s;box-shadow:var(--shadow)}
+  body.sideopen .side{transform:none}
+  body.sideopen .scrim{display:block;position:fixed;inset:0;background:rgba(20,15,10,.4);z-index:39}
+  .burger{display:inline-flex;align-items:center} .top .brand{display:block}
+}
 @media (max-width:820px){
   .step span{display:none} .step{padding:4px} .steps{gap:2px}
   .start{grid-template-columns:1fr;gap:22px;min-height:0}
@@ -187,17 +225,36 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:26px max(18
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
 <body>
-<div id="app">
-  <header class="top">
+<div id="gate" class="gate">
+  <form class="card" id="gate-form" autocomplete="off">
     <div class="brand">VIVIDCENTRE<small>CONSULT</small></div>
-    <nav class="steps" id="steps" aria-label="Consult steps"></nav>
-    <div class="tools">
-      <button class="tool" data-act="sheet" data-sheet="coach" aria-label="Coach notes">✦<span> Coach</span></button>
-      <button class="tool" data-act="sheet" data-sheet="menu" aria-label="More">☰</button>
-    </div>
-  </header>
-  <main id="main"><div class="wrap" id="view"></div></main>
-  <footer class="foot" id="foot"></footer>
+    <h1>Staff access</h1>
+    <p class="note" style="margin:0">Enter the passcode to open the consult tool.</p>
+    <input id="g-code" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Passcode" aria-label="Passcode">
+    <button class="btn" type="submit">Enter</button>
+    <div class="err" id="g-err" role="alert"></div>
+  </form>
+</div>
+<div id="shell">
+  <aside class="side" id="side" aria-label="Main menu">
+    <div class="brand">VIVIDCENTRE<small>CONSULT</small></div>
+    <div id="nav"></div>
+    <div class="sp"></div>
+    <button class="nav" data-act="lock"><i>⎋</i>Lock</button>
+  </aside>
+  <div class="scrim" data-act="side"></div>
+  <div id="app">
+    <header class="top">
+      <button class="tool burger" data-act="side" aria-label="Menu">☰</button>
+      <div class="brand">VIVIDCENTRE</div>
+      <nav class="steps" id="steps" aria-label="Consult steps"></nav>
+      <div class="tools">
+        <button class="tool" data-act="sheet" data-sheet="coach" aria-label="Coach notes">✦<span> Coach</span></button>
+      </div>
+    </header>
+    <main id="main"><div class="wrap" id="view"></div></main>
+    <footer class="foot" id="foot"></footer>
+  </div>
 </div>
 <div id="layer"></div>
 
@@ -349,8 +406,9 @@ AFTERCARE.hmn = AFTERCARE.mn;
 const STEPS = ["Start", "Goals", "Health", "Evidence", "Plan", "Options", "Close"];
 
 /* ===================== state ===================== */
-let state = { step: 0, client: { name: "", phone: "", type: "new" }, provider: "", goals: [], when: "", flags: [], cleared: false,
+let state = { step: 0, client: { first: "", last: "", phone: "", type: "new" }, provider: "", goals: [], when: "", flags: [], cleared: false,
               plan: {}, planFor: "", option: "", next: "", checks: {}, status: "", sheet: "" };
+let ui = { view: "consult", edit: false, q: "", armed: false };   // which page is showing; not part of the consult
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -367,7 +425,8 @@ const store = {
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = n => "$" + Math.round(n).toLocaleString("en-US");
-const first = () => (state.client.name.trim().split(/\s+/)[0] || "");
+const first = () => state.client.first.trim();
+const fullName = () => (state.client.first.trim() + " " + state.client.last.trim()).trim();
 const goal = id => GOALS.find(g => g.id === id);
 function fmtPhone(v) { const d = v.replace(/\D/g, "").slice(0, 10); if (d.length < 4) return d; if (d.length < 7) return "(" + d.slice(0, 3) + ") " + d.slice(3); return "(" + d.slice(0, 3) + ") " + d.slice(3, 6) + "-" + d.slice(6); }
 
@@ -482,7 +541,8 @@ function vStart() {
       <h1 class="title">Let's build a plan around what you want to see.</h1>
       <p class="lede">About ten minutes. We'll pick your goals, look at what the research says, and map out the visits and the cost together.</p></div>
     <div class="card form">
-      <label class="field"><span>CLIENT NAME</span><input id="f-name" autocomplete="off" autocapitalize="words" placeholder="First and last name" value="${esc(c.name)}"></label>
+      <div class="names"><label class="field"><span>FIRST NAME</span><input id="f-first" autocomplete="off" autocapitalize="words" placeholder="First" value="${esc(c.first)}"></label>
+        <label class="field"><span>LAST NAME</span><input id="f-last" autocomplete="off" autocapitalize="words" placeholder="Last" value="${esc(c.last)}"></label></div>
       <label class="field"><span>MOBILE NUMBER</span><input id="f-phone" inputmode="tel" autocomplete="off" placeholder="(402) 555-0100" value="${esc(c.phone)}"></label>
       <div class="field"><span>VISITING AS</span><div class="seg">
         <button data-act="type" data-v="new" class="${c.type === "new" ? "on" : ""}">New client</button>
@@ -620,17 +680,57 @@ function vClose() {
       </div></div>`;
 }
 
+function vPricing() {
+  const priceCell = (key, val, sub) => ui.edit ? `<div class="amt"><input inputmode="numeric" data-price="${key}" value="${val}" aria-label="Price"></div>` : `<div class="amt num">${money(val)}<small>${sub}</small></div>`;
+  const incl = p => Object.keys(p.items).map(id => SERVICES[id].short + " × " + p.items[id]).join(", ");
+  return `<div class="eyebrow">Pricing menu</div>
+    <h1 class="title">Services and pricing</h1>
+    <p class="lede">Current prices used in every consult. ${ui.edit ? "Changes save on this device as you type." : ""}</p>
+    <button class="btn small ghost" data-act="editprices">${ui.edit ? "Done editing" : "Edit prices"}</button>
+    <div class="sect">Membership</div>
+    <div class="card rows pmenu"><div class="row"><div><div class="nm">${MEMBERSHIP.name}</div><div class="why">${MEMBERSHIP.perks.join(" · ")}</div></div>${priceCell("monthly", MEMBERSHIP.monthly, "per month")}</div></div>
+    <div class="sect">Services</div>
+    <div class="card rows pmenu">${ORDER.map(id => { const s = SERVICES[id]; const notes = [];
+      if (s.member) notes.push("Member monthly treatment"); if (s.memberOff) notes.push(Math.round(s.memberOff * 100) + "% off for members"); if (s.intro) notes.push("New-client intro " + money(s.intro)); if (s.medical) notes.push("Medical exam first");
+      return `<div class="row"><div><div class="nm">${s.name}</div><div class="why">${notes.join(" · ") || "&nbsp;"}</div></div>${priceCell("s:" + id, s.price, "per " + s.unit)}</div>`; }).join("")}</div>
+    <div class="sect">Packages</div>
+    <div class="card rows pmenu">${PACKAGES.map(p => { const full = listTotal(p.items);
+      return `<div class="row"><div><div class="nm">${p.name}</div><div class="why">${incl(p)} · regular ${money(full)}${full - p.price > 0 ? " · saves " + money(full - p.price) : ""}</div></div>${priceCell("p:" + p.id, p.price, "prepaid")}</div>`; }).join("")}</div>`;
+}
+
+function logList() {
+  const q = ui.q.trim().toLowerCase(), all = store.get("vivid.log.v1", []).slice().reverse();
+  const hits = q ? all.filter(r => (r.name + " " + r.phone + " " + r.phone.replace(/\D/g, "")).toLowerCase().includes(q)) : all;
+  if (!all.length) return '<p class="note">No consults saved on this device yet. They appear here when you save one on the last step.</p>';
+  if (!hits.length) return '<p class="note">No saved consult matches that name.</p>';
+  return hits.map(r => `<article class="card rec"><h3>${esc(r.name)} <span class="tag ${r.status === "closed" ? "good" : "warn"}">${r.status === "closed" ? "Closed sale" : "Follow-up"}</span></h3>
+    <div class="meta">${esc(r.phone)} · ${esc(r.date)} · ${r.type === "existing" ? "Existing client" : "New client"}${r.provider ? " · with " + esc(r.provider) : ""}</div>
+    <div class="kv"><span>Goals</span><b style="white-space:normal;text-align:right">${esc(r.goals)}</b></div>
+    <div class="kv"><span>Plan</span><b style="white-space:normal;text-align:right">${esc(r.plan)}</b></div>
+    <div class="kv"><span>${esc(r.option)}</span><b class="num">${money(r.total)} / 12 mo</b></div>
+    ${r.next ? `<div class="kv"><span>Next visit</span><b>${esc(r.next)}</b></div>` : ""}</article>`).join("");
+}
+function vLog() {
+  const n = store.get("vivid.log.v1", []).length;
+  return `<div class="eyebrow">Consult log</div>
+    <h1 class="title">Past consults</h1>
+    <p class="lede">${n} saved on this device. Name, mobile number, goals, plan and the option chosen; health answers are never saved.</p>
+    <input class="search" id="f-search" type="search" autocomplete="off" placeholder="Search by name or phone" value="${esc(ui.q)}" aria-label="Search consults by name">
+    <div id="loglist">${logList()}</div>
+    ${n ? '<button class="btn small ghost" data-act="copylog" style="margin-top:8px">Copy all as spreadsheet rows</button>' : ""}`;
+}
+
 const VIEWS = [vStart, vGoals, vHealth, vEvidence, vPlan, vOptions, vClose];
 
 function canNext() {
-  if (state.step === 0) return state.client.name.trim().length > 1 && state.client.phone.replace(/\D/g, "").length === 10;
+  if (state.step === 0) return state.client.first.trim().length > 0 && state.client.last.trim().length > 0 && state.client.phone.replace(/\D/g, "").length === 10;
   if (state.step === 1) return state.goals.length > 0;
   if (state.step === 2) return state.flags.length > 0 || state.cleared;
   if (state.step === 4) return planIds().length > 0;
   return true;
 }
 function footSummary() {
-  if (state.step === 0) return "Name and mobile number to begin";
+  if (state.step === 0) return "First name, last name and mobile number to begin";
   if (state.step === 1) return state.goals.length ? state.goals.length + " goal" + (state.goals.length > 1 ? "s" : "") + " selected" : "Pick at least one goal";
   if (state.step === 2) return state.flags.length ? state.flags.length + " item" + (state.flags.length > 1 ? "s" : "") + " to plan around" : state.cleared ? "Nothing to plan around" : "Tap any that apply, or None of these";
   if (state.step === 3) return "Typical study results, not guarantees";
@@ -640,7 +740,17 @@ function footSummary() {
 }
 const NEXT = ["Begin", "Safety check", "See the research", "Build my plan", "See pricing", "Continue", "Start a new consult"];
 
+function renderNav() {
+  const busy = state.step > 0 && !state.status;
+  const items = [["consult", ui.armed ? "Tap again to clear" : "New consult", "＋"], ["pricing", "Pricing menu", "＄"], ["log", "Consult log", "☰"]];
+  $("#nav").innerHTML = items.map(([v, label, ic]) => v === "consult"
+    ? `<button class="nav ${ui.armed ? "warn" : ui.view === "consult" ? "on" : ""}" data-act="newconsult"><i>${ic}</i>${label}</button>${busy && ui.view !== "consult" ? `<button class="nav" data-act="view" data-v="consult"><i>↩</i>Back to ${esc(first() || "consult")}</button>` : ""}`
+    : `<button class="nav ${ui.view === v ? "on" : ""}" data-act="view" data-v="${v}"><i>${ic}</i>${label}</button>`).join("");
+}
 function render() {
+  renderNav();
+  document.body.classList.toggle("noflow", ui.view !== "consult");
+  if (ui.view !== "consult") { $("#view").innerHTML = ui.view === "pricing" ? vPricing() : vLog(); renderSheet(); return; }
   $("#steps").innerHTML = STEPS.map((s, i) => `<button class="step ${i === state.step ? "on" : i < state.step ? "done" : ""}" data-act="go" data-v="${i}" ${i > state.step ? "disabled" : ""}><i>${i < state.step ? "✓" : i + 1}</i><span>${s}</span></button>`).join("");
   $("#view").innerHTML = VIEWS[state.step]();
   renderFoot(); renderSheet();
@@ -663,19 +773,6 @@ function renderSheet() {
   const L = $("#layer"); if (!state.sheet) { L.innerHTML = ""; return; }
   let body = "";
   if (state.sheet === "coach") body = `<h2>Coach notes</h2><p class="note">Staff only. Close this before turning the screen back.</p><div class="sect">${STEPS[state.step]}</div>${COACH[state.step].map(t => `<div class="say">${t}</div>`).join("")}`;
-  if (state.sheet === "menu") body = `<h2>More</h2><div class="stack" style="margin-top:16px">
-      <button class="btn ghost" data-act="sheet" data-sheet="prices">Prices</button>
-      <button class="btn ghost" data-act="sheet" data-sheet="log">Consult log</button>
-      <button class="btn ghost" data-act="reset">Start a new consult</button></div>
-      <p class="note" style="margin-top:18px">Saved on this device: client name, mobile number, goals, plan and the option chosen. Health answers are never saved.</p>`;
-  if (state.sheet === "prices") body = `<h2>Prices</h2><p class="note">Changes are saved on this device only.</p>
-      <div class="sect">Membership</div><div class="price"><span>${MEMBERSHIP.name}, per month</span><input inputmode="numeric" data-price="monthly" value="${MEMBERSHIP.monthly}"></div>
-      <div class="sect">Services</div>${ORDER.map(id => `<div class="price"><span>${SERVICES[id].name}</span><input inputmode="numeric" data-price="s:${id}" value="${SERVICES[id].price}"></div>`).join("")}
-      <div class="sect">Packages</div>${PACKAGES.map(p => `<div class="price"><span>${p.name}</span><input inputmode="numeric" data-price="p:${p.id}" value="${p.price}"></div>`).join("")}`;
-  if (state.sheet === "log") { const log = store.get("vivid.log.v1", []);
-    body = `<h2>Consult log</h2><p class="note">${log.length} saved on this device.</p>
-      ${log.length ? '<button class="btn small ghost" data-act="copylog" style="margin:10px 0">Copy as spreadsheet rows</button>' : ""}
-      ${log.slice().reverse().map(r => `<div class="logrow"><b>${esc(r.name)}</b> · ${esc(r.phone)}<br><span class="note">${esc(r.date)} · ${esc(r.provider || "No provider")} · ${esc(r.option)} · ${money(r.total)} · ${r.status === "closed" ? "Closed" : "Follow-up"}<br>${esc(r.plan)}</span></div>`).join("")}`; }
   L.innerHTML = `<div class="veil" data-act="unsheet"><aside class="sheet" role="dialog" aria-modal="true"><button class="btn small ghost x" data-act="unsheet">Close</button>${body}</aside></div>`;
 }
 
@@ -685,7 +782,7 @@ function toast(msg) { const t = document.createElement("div"); t.className = "to
 function planText() { return planIds().map(id => SERVICES[id].short + " x" + state.plan[id]).join(", "); }
 function saveConsult(status) {
   const { p, o } = chosen();
-  const rec = { id: state.client.phone.replace(/\D/g, "") + "-" + new Date().toLocaleDateString("en-CA"), date: new Date().toLocaleDateString("en-US"), name: state.client.name.trim(), phone: state.client.phone,
+  const rec = { id: state.client.phone.replace(/\D/g, "") + "-" + new Date().toLocaleDateString("en-CA"), date: new Date().toLocaleDateString("en-US"), name: fullName(), first: state.client.first.trim(), last: state.client.last.trim(), phone: state.client.phone,
     type: state.client.type, provider: state.provider.trim(), goals: state.goals.map(g => goal(g).t).join(", "), plan: planText(), option: optionName(p), total: Math.round(o.total), next: state.next, status };
   const log = store.get("vivid.log.v1", []).filter(r => r.id !== rec.id); log.push(rec);
   if (store.set("vivid.log.v1", log)) { state.status = status; toast(status === "closed" ? "Saved as a closed sale" : "Saved for follow-up"); }
@@ -718,7 +815,7 @@ function buildPdf() {
   doc.setFillColor(246, 241, 234); doc.rect(0, 0, W, 128, "F");
   doc.setFont("times", "bold"); doc.setFontSize(20); doc.setTextColor(...ink); doc.text("V I V I D C E N T R E", M, 54);
   doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...mute); doc.text("YOUR PERSONAL TREATMENT PLAN", M, 70);
-  doc.setFont("times", "normal"); doc.setFontSize(24); doc.setTextColor(...ink); doc.text(pdfSafe(state.client.name.trim() || "Your plan"), M, 104);
+  doc.setFont("times", "normal"); doc.setFontSize(24); doc.setTextColor(...ink); doc.text(pdfSafe(fullName() || "Your plan"), M, 104);
   doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(...mute);
   doc.text(pdfSafe(new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) + (state.provider.trim() ? "  |  Prepared with " + state.provider.trim() : "")), W - M, 104, { align: "right" });
   y = 138;
@@ -764,7 +861,7 @@ function buildPdf() {
 async function makePacket() {
   if (!window.jspdf) { toast("The PDF tool is still loading. Check the connection and try again."); return; }
   let blob, name;
-  try { blob = buildPdf().output("blob"); name = "Vivid Plan - " + (state.client.name.trim().replace(/[^A-Za-z0-9 _-]/g, "") || "Client") + ".pdf"; }
+  try { blob = buildPdf().output("blob"); name = "Vivid Plan - " + (fullName().replace(/[^A-Za-z0-9 _-]/g, "") || "Client") + ".pdf"; }
   catch (e) { toast("Could not build the PDF."); return; }
   state.checks.packet = true; render();
   const file = new File([blob], name, { type: "application/pdf" });
@@ -782,6 +879,19 @@ document.addEventListener("click", e => {
   const a = el.dataset.act, v = el.dataset.v, id = el.dataset.id;
   if (a === "unsheet") { if (e.target !== el && !e.target.closest('.x')) return; state.sheet = ""; return renderSheet(); }
   if (a === "sheet") { state.sheet = el.dataset.sheet; return renderSheet(); }
+  if (a === "side") { document.body.classList.toggle("sideopen"); return; }
+  if (a === "view" || a === "newconsult" || a === "lock" || a === "editprices") {
+    document.body.classList.remove("sideopen");
+    if (a === "lock") { store.set("vivid.unlocked", ""); document.body.classList.add("locked"); $("#g-code").value = ""; return; }
+    if (a === "editprices") { ui.edit = !ui.edit; render(); return; }
+    if (a === "view") { ui.view = v; ui.armed = false; }
+    else {                                      // New consult: a second tap is needed if one is in progress and unsaved
+      const busy = state.step > 0 && !state.status;
+      if (busy && !ui.armed) { ui.armed = true; renderNav(); setTimeout(() => { ui.armed = false; renderNav(); }, 3500); return; }
+      ui.armed = false; ui.view = "consult"; return reset();
+    }
+    render(); $("#main").scrollTop = 0; return;
+  }
   if (a === "next") { if (!canNext()) return; if (state.step === 6) return reset(); state.step++; }
   else if (a === "back") state.step = Math.max(0, state.step - 1);
   else if (a === "go") state.step = +v;
@@ -802,7 +912,9 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("input", e => {
   const t = e.target;
-  if (t.id === "f-name") state.client.name = t.value;
+  if (t.id === "f-first") state.client.first = t.value;
+  else if (t.id === "f-last") state.client.last = t.value;
+  else if (t.id === "f-search") { ui.q = t.value; const L = $("#loglist"); if (L) L.innerHTML = logList(); return; }
   else if (t.id === "f-phone") { t.value = fmtPhone(t.value); state.client.phone = t.value; }
   else if (t.id === "f-prov") { state.provider = t.value; store.set("vivid.provider", t.value); }
   else if (t.id === "f-next") state.next = t.value;
@@ -812,17 +924,33 @@ document.addEventListener("input", e => {
     if (k === "monthly") { MEMBERSHIP.monthly = n; saved.monthly = n; }
     else if (k[0] === "s") { SERVICES[k.slice(2)].price = n; saved.services[k.slice(2)] = n; }
     else { PACKAGES.find(p => p.id === k.slice(2)).price = n; saved.packages[k.slice(2)] = n; }
-    store.set("vivid.prices.v1", saved); $("#view").innerHTML = VIEWS[state.step](); renderFoot(); return;
+    store.set("vivid.prices.v1", saved); state.option = ""; return;
   } else return;
   renderFoot();
 });
-function reset() { const prov = state.provider; state = { step: 0, client: { name: "", phone: "", type: "new" }, provider: prov, goals: [], when: "", flags: [], cleared: false, plan: {}, planFor: "", option: "", next: "", checks: {}, status: "", sheet: "" }; render(); $("#main").scrollTop = 0; }
+function reset() { const prov = state.provider; state = { step: 0, client: { first: "", last: "", phone: "", type: "new" }, provider: prov, goals: [], when: "", flags: [], cleared: false, plan: {}, planFor: "", option: "", next: "", checks: {}, status: "", sheet: "" }; render(); $("#main").scrollTop = 0; }
 
 /* Keep the consult if the page is republished while it is open. Health answers are left out on purpose. */
-function start(d) { if (d && d.client) { state = Object.assign(state, d, { flags: [], cleared: false, sheet: "" }); if (state.step > 2) state.step = 2; } render(); }
+function start(d) { if (d && d.client && "first" in d.client) { state = Object.assign(state, d, { flags: [], cleared: false, sheet: "" }); if (state.step > 2) state.step = 2; } render(); }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => { const s = Object.assign({}, state); delete s.flags; return s; });
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+
+/* ===================== passcode =====================
+   Keeps casual visitors out. The check runs in the browser, so it is a front-door lock, not strong security.
+   To change the passcode: SHA-256 of "vivid-consult:" + the new passcode in lower case, pasted below. */
+const PASS_HASH = "6685cff10b79ecfcb475b3e165ea6c956325d708d2543e38eebaf041496b2065";
+async function hashCode(code) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("vivid-consult:" + code.trim().toLowerCase()));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+if (store.get("vivid.unlocked", "") !== PASS_HASH) document.body.classList.add("locked");
+$("#gate-form").addEventListener("submit", async e => {
+  e.preventDefault(); const err = $("#g-err");
+  if (!(window.crypto && crypto.subtle)) { err.textContent = "Open the https:// address to sign in."; return; }
+  if (await hashCode($("#g-code").value) === PASS_HASH) { store.set("vivid.unlocked", PASS_HASH); document.body.classList.remove("locked"); err.textContent = ""; $("#g-code").value = ""; }
+  else { err.textContent = "That passcode is not right."; $("#g-code").select(); }
+});
 </script>
 </body>
 </html>
