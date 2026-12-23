@@ -638,7 +638,7 @@ const SERVICES = {
   tox:    { name: "Neuromodulator (Botox 50u / Daxxify 100u)", short: "Botox / Daxxify", price: 600, unit: "treatment", member: false, memberOff: 0.40, gap: "even", medical: true },
   filler: { name: "Filler",                           short: "Filler",        price: 700, unit: "syringe", member: false, memberOff: 0.15, gap: 0,    medical: true },
   red:    { name: "Red Light Therapy (add-on)",       short: "Red light",     price: 20,  unit: "add-on",  member: false, gap: 1,    medical: false },
-  glp:    { name: "Weight-management medication",     short: "GLP-1 medication", price: 179, unit: "month", member: false, gap: 1,   medical: true, needsMembership: true },
+  glp:    { name: "Weight-management medication",     short: "GLP-1 medication", price: 179, unit: "month", member: false, gap: 1,   medical: true },
   kit:    { name: "Vivid Skincare Kit (5 products)",  short: "Skincare kit",  price: 442, unit: "kit",     member: false, memberOff: 0.10, gap: 0, medical: false, retail: true },
   brow:   { name: "Brow Lamination Plus (wax and tint)", short: "Brow lamination", price: 90, unit: "visit", member: false, gap: "even", medical: false },
   lash:   { name: "Lash Lift",                        short: "Lash lift",     price: 80,  unit: "visit",   member: false, gap: "even", medical: false },
@@ -657,8 +657,9 @@ const SERVICES = {
 };
 const ORDER = ["tox","filler","mn","hmn","peel","rf","lymph","hydro","red","cav","glp","kit","brow","lash","lipb","visit","micro","jawbx","mig","nad","serm","trt","hairrx","acnerx","spot"];
 
-/* Membership: one core treatment a month, rotating RF, microneedling, HydroDiamond and cavitation (the services marked member: true). */
-const MEMBERSHIP = { name: "Vivid Glow", bodyName: "Vivid Glow + Body", monthly: 249, visitsPerYear: 12,
+/* The only membership is the Vivid Glow Membership. Prescriptions and peptides are always a separate cost.
+   One core treatment a month, rotating RF, microneedling, HydroDiamond and cavitation (the services marked member: true). */
+const MEMBERSHIP = { name: "Vivid Glow", monthly: 249, visitsPerYear: 12,
   perks: ["One core treatment every month: RF, microneedling, HydroDiamond or cavitation", "40% off Botox and Daxxify", "15% off filler", "10% off skincare"] };
 const CORE_FILL = ["rf", "cav", "mn", "hydro"]; // the monthly cycle, in order; added to a face, skin or body plan until the year has 12 core visits
 
@@ -944,11 +945,9 @@ function priceMember() {
 function priceAll() {
   const payg = pricePayg(), pkg = pricePackage(), mem = priceMember();
   const list = listTotal(state.plan);
-  const needsMem = !!state.plan.glp;
   let best;
-  if (needsMem) best = "membership";
-  else { best = [mem, pkg, payg].reduce((a, b) => (b.total < a.total ? b : a)).key; if (best === "package" && !pkg.used.length) best = "payg"; }
-  return { payg, pkg, mem, list, best, needsMem };
+  { best = [mem, pkg, payg].reduce((a, b) => (b.total < a.total ? b : a)).key; if (best === "package" && !pkg.used.length) best = "payg"; }
+  return { payg, pkg, mem, list, best };
 }
 
 /* ===================== schedule ===================== */
@@ -1059,7 +1058,7 @@ function vPlan() {                   // one tight list to guide the conversation
 function vOptions() {
   ensurePlan();
   const p = priceAll(); if (!state.option) state.option = p.best;
-  const memName = p.needsMem ? MEMBERSHIP.bodyName : MEMBERSHIP.name, sel = k => state.option === k;
+  const memName = MEMBERSHIP.name, sel = k => state.option === k;
   const li = l => `<li><span>${l.label}</span><span class="num">${l.quote ? "Quoted at visit" : l.incl ? "Included" : (l.amt < 0 ? "−" + money(-l.amt) : money(l.amt))}</span></li>`;
   const pick = (k, label, small) => `<button class="btn ${sel(k) ? "" : "ghost"} ${small ? "small" : ""}" data-act="option" data-v="${k}">${sel(k) ? "Selected" : label}</button>`;
   const keep = p.payg.total - p.mem.total;            // what the same plan costs extra as single visits
@@ -1067,15 +1066,14 @@ function vOptions() {
   const alt = (k, name, sub, o) => `<div class="row ${sel(k) ? "on" : ""}"><div><div class="nm">${name}</div><div class="why">${sub}</div></div>
       <div class="amt num">${money(o.total)}<small>${versus(o.total)}</small></div>${pick(k, "Choose", true)}</div>`;
   let hint = "";
-  if (p.mem.left > 0 && !p.needsMem) hint = `<div class="hint"><b>${p.mem.left} member visit${p.mem.left > 1 ? "s" : ""} still open.</b> Membership includes ${MEMBERSHIP.visitsPerYear} treatments a year and this plan uses ${p.mem.used}. Maintenance visits such as HydroDiamond or an RF facial can fill the rest at no extra cost.</div>`;
-  if (p.needsMem) hint = `<div class="hint"><b>Medical weight management runs through ${MEMBERSHIP.bodyName}.</b> The membership covers coaching, monthly biometrics and aesthetic credits. Medication is always quoted as its own line and varies with product and dose.</div>`;
+  if (p.mem.left > 0) hint = `<div class="hint"><b>${p.mem.left} member visit${p.mem.left > 1 ? "s" : ""} still open.</b> Membership includes ${MEMBERSHIP.visitsPerYear} treatments a year and this plan uses ${p.mem.used}. Maintenance visits such as HydroDiamond or an RF facial can fill the rest at no extra cost.</div>`;
   return `<div class="eyebrow">Step 6 · Ways to do this</div>
-    <h1 class="title">Your plan with ${memName}.</h1>
+    <h1 class="title">Your plan with the ${memName} Membership.</h1>
     <p class="lede">The same 12-month plan, priced as a member and as single visits.</p>
     <div class="card mem ${sel("membership") ? "on" : ""}">
       <div class="memside">
         <span class="tag gold">${p.best === "membership" ? "Recommended for this plan" : "Membership"}</span>
-        <h2>${memName}</h2>
+        <h2>${memName} Membership</h2>
         <div class="big num">${money(MEMBERSHIP.monthly)}<span> / month</span></div>
         <ul class="perks">${MEMBERSHIP.perks.map(t => `<li>${t}</li>`).join("")}</ul>
       </div>
@@ -1095,11 +1093,12 @@ function vOptions() {
       ${p.pkg.used.length ? alt("package", "Package upfront", "Prepay " + p.pkg.used.map(u => u.name).join(" + ") + " · " + money(p.pkg.today) + " today" + (p.pkg.rest ? ", " + money(p.pkg.rest) + " as you go" : ""), p.pkg) : ""}
     </div>
     ${quoteIds().length ? `<p class="note" style="margin-top:12px">Medication and procedure costs for ${quoteIds().map(id => SERVICES[id].short).join(", ")} are quoted at your medical visit and are not in these totals.</p>` : ""}
+    <p class="note" style="margin-top:8px">Prescriptions and peptides are a separate cost from the membership.</p>
     <p class="note" style="margin-top:8px">Monthly payment plans are available through Cherry. Financing changes when you pay, not the price.</p>`;
 }
 
 function chosen() { const p = priceAll(); return { p, o: state.option === "membership" ? p.mem : state.option === "package" ? p.pkg : p.payg }; }
-function optionName(p) { return state.option === "membership" ? (p.needsMem ? MEMBERSHIP.bodyName : MEMBERSHIP.name) + " membership" : state.option === "package" ? "Package upfront" : "Pay as you go"; }
+function optionName(p) { return state.option === "membership" ? MEMBERSHIP.name + " Membership" : state.option === "package" ? "Package upfront" : "Pay as you go"; }
 
 function vClose() {
   ensurePlan();
@@ -1183,7 +1182,7 @@ function canNext() {
 }
 function footSummary() {
   if (state.step === 0) return "First name, last name and mobile number to begin";
-  if (state.step === 1) return state.goals.length ? state.goals.length + " selected" : "Tap at least one thing to improve";
+  if (state.step === 1) return state.goals.length ? state.goals.length + " selected" : "Select at least one to continue";
   if (state.step === 2) return state.flags.length ? state.flags.length + " item" + (state.flags.length > 1 ? "s" : "") + " to plan around" : state.cleared ? "Nothing to plan around" : "Tap any that apply, or None of these";
   if (state.step === 3) return "Typical study results, not guarantees";
   ensurePlan(); const p = priceAll();
