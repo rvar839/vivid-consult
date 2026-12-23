@@ -992,13 +992,12 @@ function vGoals() {
   const tabs = AREAS.map((a, i) => `<button class="area ${i === ui.area ? "on" : ""}" data-act="area" data-v="${i}">${a}${count(a) ? `<i>${count(a)}</i>` : ""}</button>`).join("");
   const rows = GOALS.filter(g => g.area === area).map(g => { const on = state.goals.includes(g.id), top = !!state.top[g.id];
     return `<div class="opp ${on ? "on" : ""} ${top ? "top" : ""}">
-      <button class="pick" data-act="goal" data-id="${g.id}" aria-pressed="${on}"><span class="tick">✓</span><span><b>${g.t}</b></span></button>
-      ${on ? `<button class="star" data-act="top" data-id="${g.id}" aria-pressed="${top}" aria-label="${top ? "Top priority, tap to remove" : "Make top priority"}">${top ? "★" : "☆"}</button>` : ""}</div>`; }).join("");
+      <button class="pick" data-act="goal" data-id="${g.id}" aria-pressed="${on}"><span class="tick">✓</span><span><b>${g.t}</b></span></button></div>`; }).join("");
   const next = ui.area < AREAS.length - 1 ? `<button class="btn ghost small" data-act="area" data-v="${ui.area + 1}">Next: ${AREAS[ui.area + 1]} →</button>` : "";
   const mine = state.goals.length ? `<div class="sect">Your list</div><div class="mine">${state.goals.map((g, i) => `<button class="pill ${state.top[g] ? "top" : ""}" data-act="goal" data-id="${g}" aria-label="Remove ${goal(g).t}"><i>${state.top[g] ? "★" : i + 1}</i>${goal(g).t}<span>×</span></button>`).join("")}</div>` : "";
   return `<div class="eyebrow">Step 2 · Opportunities</div>
     <h1 class="title opptitle">Opportunities for Health and Wellness Optimization</h1>
-    <p class="lede">${first() ? esc(first()) + ", tap" : "Tap"} anything you would like to look or feel better. Then star what matters most.</p>
+    <p class="lede">${first() ? esc(first()) + ", tap" : "Tap"} anything you would like to look or feel better.</p>
     <div class="areas" role="tablist">${tabs}</div>
     <div class="opps">${rows}</div>
     <div style="margin-top:14px">${next}</div>
@@ -1112,7 +1111,7 @@ function vClose() {
     <h1 class="title">${first() ? esc(first()) + ", here's" : "Here's"} your plan.</h1>
     <p class="lede">One page to take home: your goals, safety notes, the research, your recommended plan and other prescriptions to consider.</p>
     <div class="card packet">
-      <div><div class="sect">Your goals</div>${state.goals.map(g => mark(!!state.top[g], goal(g).t + (state.top[g] ? ' <span class="tag gold">Top priority</span>' : ""))).join("") || '<p class="note">No goals picked.</p>'}</div>
+      <div><div class="sect">Your goals</div>${state.goals.map(g => mark(true, goal(g).t)).join("") || '<p class="note">No goals picked.</p>'}</div>
       <div><div class="sect">Safety notes</div>${flags.map(f => mark(true, f.t)).join("") || '<p class="note" style="margin:0">None of the screened items apply.</p>'}</div>
       <div><div class="sect">Recommended plan</div><div class="pkplan"><b>${optionName(p)}</b><b class="num">${money(o.total)} for 12 months</b></div>
         <p class="note" style="margin:4px 0 0">${esc(planIds().map(id => SERVICES[id].short + " × " + state.plan[id]).join(", "))}</p></div>
@@ -1315,7 +1314,7 @@ function drawPacket(doc, k, maxEv, opts) {   // one letter page; k scales the ty
   const colW = (CW - 28) / 2, x2 = M + colW + 28, top0 = y;
   head("Your goals"); head("Safety notes", x2); y += 15 * k;
   let ya = y, yb = y;
-  state.goals.forEach(g => { box(M, ya, !!state.top[g]); ya = put(goal(g).t + (state.top[g] ? "  (top priority)" : ""), M + 13 * k, colW - 13 * k, { y: ya, size: 9.5, style: state.top[g] ? "bold" : "normal" }) + 2.5 * k; });
+  state.goals.forEach(g => { box(M, ya, true); ya = put(goal(g).t, M + 13 * k, colW - 13 * k, { y: ya, size: 9.5 }) + 2.5 * k; });
   if (!opts.safety) yb = put("Kept on the client's copy only.", x2, colW, { y: yb, size: 9, color: mute });
   else { const fl = FLAGS.filter(f => state.flags.includes(f.id));
     if (!fl.length) yb = put("None of the screened items apply.", x2, colW, { y: yb, size: 9.5 });
