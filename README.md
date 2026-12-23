@@ -1,3 +1,3 @@
-# Vivid Consult
+# VividCentre Plan Builder
 
-Consult flow for Vivid Centre, served at https://consult.vividcentre.com
+Plan Builder (consult flow) for Vivid Centre, served at https://plan.vividcentre.com
