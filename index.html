@@ -1041,15 +1041,15 @@ function vEvidence() {
 
 function vPlan() {                   // one tight list to guide the conversation: treatment and how often a year; then a place to add more
   ensurePlan();
-  const ids = planIds(), rec = recommend();
+  const ids = planIds();
   const held = ORDER.filter(id => svcStatus(id).st === "block" && state.goals.some(g => goal(g).rx[id]));
   const freq = id => { const s = SERVICES[id], n = state.plan[id];
     return s.quote ? "As prescribed" : id === "visit" ? "1 visit" : id === "kit" ? "Daily at home" : id === "glp" ? "Monthly" : n + "× a year"; };
-  const rows = ids.map(id => `<div class="txrow"><span class="nm">${SERVICES[id].short}</span><span class="fq num">${freq(id)}</span>${rec[id] ? "" : `<button class="rm" data-act="qty" data-id="${id}" data-d="-${state.plan[id]}" aria-label="Remove ${SERVICES[id].short}">×</button>`}</div>`).join("");
+  const rows = ids.map(id => `<div class="txrow"><span class="nm">${SERVICES[id].short}</span><span class="fq num">${freq(id)}</span><button class="rm" data-act="qty" data-id="${id}" data-d="-${state.plan[id]}" aria-label="Remove ${SERVICES[id].short}">×</button></div>`).join("");
   const adds = ORDER.filter(id => !state.plan[id]).map(id => `<button class="add" data-act="qty" data-id="${id}" data-d="1" ${svcStatus(id).st === "block" ? "disabled" : ""}>+ ${SERVICES[id].short}</button>`).join("");
   return `<div class="eyebrow">Step 5 · Your plan</div>
     <h1 class="title">${first() ? esc(first()) + "'s" : "Your"} 12-month plan</h1>
-    <div class="sect">Recommended treatments</div>
+    <div class="sect">Recommended regimen</div>
     ${rows ? `<div class="txlist">${rows}</div>` : '<p class="note">No treatments yet. Add one below.</p>'}
     ${held.length ? `<p class="note" style="margin-top:10px">On hold until a medical provider signs off: ${held.map(id => SERVICES[id].short).join(", ")}.</p>` : ""}
     <div class="sect">Add treatments</div><div class="adds">${adds}</div>`;
@@ -1065,6 +1065,28 @@ function vOptions() {
   const versus = t => t - p.mem.total > 0 ? money(t - p.mem.total) + " more than " + memName : t - p.mem.total < 0 ? money(p.mem.total - t) + " less than " + memName : "Same as " + memName;
   const alt = (k, name, sub, o) => `<div class="row ${sel(k) ? "on" : ""}"><div><div class="nm">${name}</div><div class="why">${sub}</div></div>
       <div class="amt num">${money(o.total)}<small>${versus(o.total)}</small></div>${pick(k, "Choose", true)}</div>`;
+  if (rxOnly()) {                     // nothing here for the membership to cover: lead with the prescription route instead
+    const rx = rxSuggest();
+    return `<div class="eyebrow">Step 6 · Ways to do this</div>
+    <h1 class="title">Your plan runs on prescriptions.</h1>
+    <p class="lede">These outcomes are treated with medication, so a membership is not needed for this plan.</p>
+    <div class="card mem ${sel("payg") ? "on" : ""}">
+      <div class="memside">
+        <span class="tag gold">Recommended for this plan</span>
+        <h2>Prescriptions via ${RX_URL}</h2>
+        <ul class="perks">${rx.mine.map(g => `<li><b>${g.label}.</b> ${g.items}</li>`).join("") || "<li>Prescribed by our medical team after your visit</li>"}</ul>
+      </div>
+      <div class="memmain">
+        <ul class="lines" style="margin-top:0">${p.payg.lines.map(li).join("")}</ul>
+        <div class="cmp"><div class="hi"><span>Due for this plan</span><b class="num">${money(p.payg.total)}</b></div></div>
+        <p class="note" style="margin:8px 0 14px">Medication is ordered and billed through ${RX_URL} once a clinician approves it.</p>
+        ${pick("payg", "Choose prescriptions")}
+      </div>
+    </div>
+    <div class="sect">Also available</div>
+    <div class="card rows alt"><div class="row ${sel("membership") ? "on" : ""}"><div><div class="nm">${memName} Membership</div><div class="why">A core skin or body treatment every month, with member pricing on Botox, filler and skincare</div></div>
+      <div class="amt num">${money(MEMBERSHIP.monthly)}<small>a month</small></div>${pick("membership", "Choose", true)}</div></div>`;
+  }
   let hint = "";
   if (p.mem.left > 0) hint = `<div class="hint"><b>${p.mem.left} member visit${p.mem.left > 1 ? "s" : ""} still open.</b> Membership includes ${MEMBERSHIP.visitsPerYear} treatments a year and this plan uses ${p.mem.used}. Maintenance visits such as HydroDiamond or an RF facial can fill the rest at no extra cost.</div>`;
   return `<div class="eyebrow">Step 6 · Ways to do this</div>
@@ -1098,7 +1120,8 @@ function vOptions() {
 }
 
 function chosen() { const p = priceAll(); return { p, o: state.option === "membership" ? p.mem : state.option === "package" ? p.pkg : p.payg }; }
-function optionName(p) { return state.option === "membership" ? MEMBERSHIP.name + " Membership" : state.option === "package" ? "Package upfront" : "Pay as you go"; }
+const rxOnly = () => planIds().length > 0 && !planIds().some(id => SERVICES[id].member || SERVICES[id].memberOff);
+function optionName(p) { return state.option === "membership" ? MEMBERSHIP.name + " Membership" : state.option === "package" ? "Package upfront" : rxOnly() ? "Prescriptions via " + RX_URL : "Pay as you go"; }
 
 function vClose() {
   ensurePlan();
@@ -1440,7 +1463,8 @@ document.addEventListener("click", e => {
   else if (a === "when") state.when = state.when === v ? "" : v;
   else if (a === "flag") { const i = state.flags.indexOf(id); i > -1 ? state.flags.splice(i, 1) : state.flags.push(id); state.cleared = false; }
   else if (a === "clear") { state.flags = []; state.cleared = true; }
-  else if (a === "qty") { ensurePlan(); if (svcStatus(id).st === "block") return; const max = SERVICES[id].quote || id === "visit" ? 1 : id === "glp" ? 12 : id === "kit" ? 4 : 24; state.plan[id] = Math.max(0, Math.min(max, (state.plan[id] || 0) + +el.dataset.d)); if (!state.plan[id]) delete state.plan[id]; state.option = ""; state.status = ""; }
+  else if (a === "qty") { ensurePlan(); if (svcStatus(id).st === "block") return; const max = SERVICES[id].quote || id === "visit" ? 1 : id === "glp" ? 12 : id === "kit" ? 4 : 24; const back = +el.dataset.d > 0 && !state.plan[id] ? recommend()[id] : 0;   // putting a recommended treatment back restores its recommended count
+    state.plan[id] = back || Math.max(0, Math.min(max, (state.plan[id] || 0) + +el.dataset.d)); if (!state.plan[id]) delete state.plan[id]; state.option = ""; state.status = ""; }
   else if (a === "option") { state.option = v; state.status = ""; }
   else if (a === "check") state.checks[id] = !state.checks[id];
   else if (a === "pdf") return makePacket();
