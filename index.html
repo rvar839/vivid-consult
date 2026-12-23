@@ -534,16 +534,14 @@ main{padding-top:20px;padding-bottom:28px}
 .finish{display:flex;align-items:center;gap:16px;margin-top:14px;flex-wrap:wrap}
 .kv.pk{align-items:center} .kv.pk .btn{min-height:34px;padding:0 12px}
 @media (max-width:760px){.packet{grid-template-columns:1fr} .packet>div{border-right:0!important;border-bottom:1px solid var(--line)!important} .packet>div:last-child{border-bottom:0!important}}
-/* plan: suggested treatments */
-.txlist{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
-.tx{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;padding:10px 2px;border-bottom:1px solid var(--line)}
-.tx .nm{font-size:15px;font-weight:600;letter-spacing:-.01em}
-.tx .for{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:3px 0 4px}
-.tx p{margin:0;font-size:13.5px;line-height:1.4;color:var(--muted)}
-.txside{flex:none;text-align:right;font-size:13.5px;font-weight:500;min-width:96px}
-.txside small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
-.txside .rm{display:block;margin:4px 0 0 auto;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:2px;min-height:28px}
-@media (max-width:900px){.txlist{grid-template-columns:1fr}}
+/* plan: one tight list */
+.txlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}
+.txrow{display:flex;align-items:baseline;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14.5px}
+.txrow .nm{flex:1;min-width:0;font-weight:500}
+.txrow .fq{flex:none;font-size:13px;color:var(--muted)}
+.txrow .rm{flex:none;width:24px;height:24px;font-size:16px;line-height:1;color:var(--muted)}
+@media (max-width:1100px){.txlist{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.txlist{grid-template-columns:1fr}}
 /* plan calendar */
 .cal table{table-layout:fixed;min-width:620px}
 .cal th:first-child,.cal td:first-child{width:150px} .cal td:first-child{font-size:14px}
@@ -656,34 +654,6 @@ const SERVICES = {
   hairrx: { name: "Hair regrowth (finasteride, minoxidil, custom blends)", short: "Hair regrowth", price: 0, quote: true, unit: "plan", gap: 0, medical: true },
   acnerx: { name: "Adult acne care (tretinoin, spironolactone)", short: "Acne care",            price: 0, quote: true, unit: "plan", gap: 0, medical: true },
   spot:   { name: "Skin check, mole and spot removal",          short: "Skin check",            price: 0, quote: true, unit: "plan", gap: 0, medical: true }
-};
-/* One or two plain lines on what each treatment is, shown on the plan step. */
-const ABOUT = {
-  tox:    "Small injections that relax the muscles behind frown lines, forehead lines and crow's feet. Takes minutes; results build over one to two weeks.",
-  filler: "Hyaluronic acid gel placed to restore volume or shape in the lips and cheeks. The result shows right away and typically lasts a year or more.",
-  mn:     "Fine needles make tiny channels that prompt the skin to build new collagen, with a serum applied on top. Smooths texture, pores and scars over a series.",
-  hmn:    "Microneedling paired with the Hydrinity kit to hydrate and calm the skin as it heals.",
-  peel:   "A medium-depth chemical peel that lifts sun damage and uneven pigment. Skin peels on days 3 to 7 and looks brighter after.",
-  rf:     "Radiofrequency energy warms the deeper skin to tighten existing collagen and stimulate more. No downtime; results build over a series.",
-  cav:    "Low-frequency ultrasound that disrupts fat cells under the skin in a targeted area. Contouring for stubborn areas, not weight loss.",
-  lymph:  "Light, rhythmic massage with chilled globes that moves fluid out of the face to reduce puffiness and sharpen contour. About 15 minutes.",
-  hydro:  "Hydradermabrasion: cleanses, exfoliates and extracts with a diamond tip, then infuses hydrating serum. An instant glow with no downtime.",
-  red:    "LED red light added to a treatment to calm the skin and support collagen. Painless.",
-  glp:    "A GLP-1 medication (semaglutide or tirzepatide) prescribed and monitored by our medical team to reduce appetite and support steady weight loss.",
-  kit:    "A five-product daily routine to protect and maintain your results at home.",
-  brow:   "Brows are set into shape, then waxed and tinted for a fuller, groomed look.",
-  lash:   "A lift that curls your natural lashes from the root so they look longer without extensions.",
-  lipb:   "Pigment placed in the lips for soft, lasting color and definition.",
-  visit:  "A visit with a medical provider to review your history and set up any prescription treatment.",
-  micro:  "A low, customized dose of GLP-1 medication aimed at appetite and cravings.",
-  jawbx:  "Botox placed in the masseter (jaw) muscle to ease clenching and grinding.",
-  mig:    "Botox placed at set points around the head and neck every 12 weeks to help prevent chronic migraines.",
-  nad:    "Injections of NAD+, a molecule cells use to make energy, with vitamin B12.",
-  serm:   "A peptide injection that prompts the body's own growth hormone release.",
-  trt:    "Testosterone or enclomiphene, prescribed after labs to bring low levels back into range.",
-  hairrx: "Prescription finasteride, minoxidil or custom blends to slow shedding and regrow hair.",
-  acnerx: "Prescription tretinoin or spironolactone to clear adult breakouts.",
-  spot:   "A provider examines a mole or spot and removes it if appropriate."
 };
 const ORDER = ["tox","filler","mn","hmn","peel","rf","lymph","hydro","red","cav","glp","kit","brow","lash","lipb","visit","micro","jawbx","mig","nad","serm","trt","hairrx","acnerx","spot"];
 
@@ -1070,25 +1040,18 @@ function vEvidence() {
     ${groups ? `<div class="evtable"><div class="evrow evhead"><div>Treatment</div><div>What published studies show</div><div>Evidence · source</div></div>${groups}</div>` : '<p class="note">No published outcome studies are listed for these goals yet.</p>'}`;
 }
 
-function vPlan() {                   // suggested treatments for the chosen outcomes, each with a line on what it is; then a place to add more
+function vPlan() {                   // one tight list to guide the conversation: treatment and how often a year; then a place to add more
   ensurePlan();
   const ids = planIds(), rec = recommend();
   const held = ORDER.filter(id => svcStatus(id).st === "block" && state.goals.some(g => goal(g).rx[id]));
-  const card = id => { const s = SERVICES[id], n = state.plan[id], why = whyFor(id), added = !rec[id];
-    return `<div class="tx"><div class="txmain"><div class="nm">${s.name}</div>
-        <div class="for">${why.length ? "For " + why.map(t => t.toLowerCase()).join(", ") : added ? "Added by your provider" : "Part of your monthly care"}</div>
-        <p>${ABOUT[id] || ""}</p></div>
-      <div class="txside num">${s.quote || id === "visit" || id === "kit" ? "" : n + (n === 1 ? " visit" : " visits") + "<small>" + timing(id, n) + "</small>"}${added ? `<button class="rm" data-act="qty" data-id="${id}" data-d="-${n}" aria-label="Remove ${s.short}">Remove</button>` : ""}</div></div>`; };
-  const forGoals = ids.filter(id => whyFor(id).length), care = ids.filter(id => !whyFor(id).length && rec[id]), extra = ids.filter(id => !whyFor(id).length && !rec[id]);
+  const freq = id => { const s = SERVICES[id], n = state.plan[id];
+    return s.quote ? "As prescribed" : id === "visit" ? "1 visit" : id === "kit" ? "Daily at home" : id === "glp" ? "Monthly" : n + "× a year"; };
+  const rows = ids.map(id => `<div class="txrow"><span class="nm">${SERVICES[id].short}</span><span class="fq num">${freq(id)}</span>${rec[id] ? "" : `<button class="rm" data-act="qty" data-id="${id}" data-d="-${state.plan[id]}" aria-label="Remove ${SERVICES[id].short}">×</button>`}</div>`).join("");
   const adds = ORDER.filter(id => !state.plan[id]).map(id => `<button class="add" data-act="qty" data-id="${id}" data-d="1" ${svcStatus(id).st === "block" ? "disabled" : ""}>+ ${SERVICES[id].short}</button>`).join("");
-  const block = (label, list) => list.length ? `<div class="sect">${label}</div><div class="txlist">${list.map(card).join("")}</div>` : "";
   return `<div class="eyebrow">Step 5 · Your plan</div>
     <h1 class="title">${first() ? esc(first()) + "'s" : "Your"} 12-month plan</h1>
-    <p class="lede">The treatments we suggest for the outcomes you chose, and what each one is.</p>
-    ${block("Suggested for your outcomes", forGoals)}
-    ${block("Monthly care", care)}
-    ${block("Added treatments", extra)}
-    ${!ids.length ? '<p class="note">No treatments yet. Add one below.</p>' : ""}
+    <div class="sect">Recommended treatments</div>
+    ${rows ? `<div class="txlist">${rows}</div>` : '<p class="note">No treatments yet. Add one below.</p>'}
     ${held.length ? `<p class="note" style="margin-top:10px">On hold until a medical provider signs off: ${held.map(id => SERVICES[id].short).join(", ")}.</p>` : ""}
     <div class="sect">Add treatments</div><div class="adds">${adds}</div>`;
 }
