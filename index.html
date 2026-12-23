@@ -1019,19 +1019,17 @@ function heldNote() {
 
 function vEvidence() {
   const gradeTag = g => g.startsWith("Strong") ? "good" : g === "Limited" ? "warn" : "";
-  let held = 0, any = false;
-  const groups = state.goals.map((gid, i) => {          // one block per goal, one row per treatment studied for it
-    const rows = goal(gid).ev.filter(k => { if (EV_SVC[k] && svcStatus(EV_SVC[k]).st === "block") { held++; return false; } return true; }).map(k => { const e = EVIDENCE[k]; any = true;
+  const groups = state.goals.filter(gid => goal(gid).ev.length).map((gid, i) => {   // one block per goal, one row per treatment studied for it. Evidence only: the safety check does not hide anything here.
+    const rows = goal(gid).ev.map(k => { const e = EVIDENCE[k];
       return `<div class="evrow"><div class="evm">${e.use}</div>
         <div class="evo"><b class="num">${e.stat}</b> ${e.what}<small>${e.more}</small></div>
         <div class="evs"><span class="tag ${gradeTag(e.grade)}">${e.grade}</span>${e.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join("")}</div></div>`; }).join("");
     return `<section class="evg"><h2><i class="num">${i + 1}</i>${goal(gid).t}${state.top[gid] ? ' <span class="tag gold">Top priority</span>' : ""}</h2>
-      ${rows || '<div class="evrow"><div class="evo note" style="grid-column:1/-1">On hold after the safety check. A medical provider can review this with you.</div></div>'}</section>`; }).join("");
+      ${rows}</section>`; }).join("");
   return `<div class="eyebrow">Step 4 · What the research shows</div>
     <h1 class="title">Real numbers for your goals.</h1>
     <p class="lede">Typical results from published studies, with the source for each. Yours will vary, and nothing here is a guarantee.</p>
-    ${state.goals.length ? `<div class="evtable"><div class="evrow evhead"><div>Treatment</div><div>What published studies show</div><div>Evidence · source</div></div>${groups}</div>` : '<p class="note">Pick a goal to see the research for it.</p>'}
-    ${held && any ? `<div class="hint">Research for some treatments is not shown because they are on hold after the safety check. A medical provider can review them with you.</div>` : ""}`;
+    ${groups ? `<div class="evtable"><div class="evrow evhead"><div>Treatment</div><div>What published studies show</div><div>Evidence · source</div></div>${groups}</div>` : '<p class="note">No published outcome studies are listed for these goals yet.</p>'}`;
 }
 
 function vPlan() {
