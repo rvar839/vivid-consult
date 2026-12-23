@@ -408,6 +408,96 @@ input::placeholder{color:var(--muted);opacity:.55}
 .pmenu .rows{border-top:1px solid var(--ink)}
 @media (max-width:980px){.side{box-shadow:none;border-right:1px solid var(--line)}}
 @media (max-width:560px){.brand img,.top .brand img{width:112px} .ev .stat{font-size:54px} .start .title{font-size:40px} .form{padding:26px 20px}}
+/* ===== One compact system: a single type scale and tight, even spacing on every page =====
+   Page title 24 · figures 28 · item names 15 · body 15 · secondary 13 · labels 10.5 caps */
+body{font-size:15px;line-height:1.45}
+.side .brand small{width:150px;text-align:center;padding-left:.34em}
+.side .brand{padding-bottom:22px}
+.nav{min-height:42px}
+.top{min-height:52px;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}
+main{padding-top:20px;padding-bottom:28px}
+.foot{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.foot .sum{font-size:13px} .foot .sum b{font-size:15px}
+.btn{min-height:46px;padding:0 24px;font-size:11.5px;letter-spacing:.18em}
+.btn.small{min-height:40px;padding:0 16px;font-size:10.5px}
+.eyebrow{margin-bottom:8px}
+.title,.start .title,.opptitle{font-size:24px;line-height:1.15;font-weight:400;letter-spacing:-.02em;margin-bottom:6px}
+.lede,.opptitle + .lede{font-size:14.5px;line-height:1.45;max-width:72ch;margin:0 0 16px}
+.sect{margin:22px 0 10px;padding-top:10px;border-top-color:var(--line)}
+.card .sect,.sheet .sect{margin:18px 0 8px}
+.note{font-size:13px}
+.hint{font-size:14px;padding:10px 14px;margin-top:12px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.head .btn{flex:none;margin-bottom:16px}
+/* start */
+.start{gap:40px}
+.form{padding:22px}
+.field{margin-bottom:14px}
+.field input{height:44px;font-size:16px}
+.names{gap:16px}
+.seg{margin-top:6px} .seg button{height:44px;font-size:10.5px}
+/* opportunities */
+.pill{min-height:36px;padding:4px 10px 4px 4px;font-size:13.5px}
+.pill i{width:26px;height:26px;font-size:12px}
+/* safety check */
+.chips{gap:8px}
+.chip{min-height:44px;padding:8px 14px;font-size:14px}
+.pad{padding:16px}
+/* research */
+.evgrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.ev{padding:16px 16px 14px}
+.ev .stat{font-size:28px;font-weight:500;letter-spacing:-.02em;margin:10px 0 4px}
+.ev .what{font-size:15px;margin-bottom:6px}
+.ev p{font-size:13px;margin-bottom:10px}
+.ev .src{padding-top:8px;font-size:12px}
+/* plan */
+.row{padding:10px 4px;gap:12px}
+.row .nm{font-size:15px}
+.row .why{font-size:13px;margin-top:1px}
+.row .amt small{font-size:12px}
+.stepper button{width:40px;height:40px;font-size:20px}
+.stepper output{min-width:32px;font-size:15px}
+.adds{gap:6px}
+.add{min-height:40px;padding:6px 12px;font-size:13px}
+.cal{padding:10px 4px}
+.cal td{padding:3px 2px}
+.dot{width:20px;height:20px;font-size:10.5px}
+/* pricing options */
+.opt{padding:18px 18px 16px}
+.opt h3{font-size:10.5px;margin-bottom:6px}
+.opt .sub{font-size:13px;min-height:38px}
+.opt .big{font-size:28px;font-weight:500;letter-spacing:-.02em;margin:10px 0 2px}
+.opt .big span{font-size:13px;font-weight:400;letter-spacing:0;color:var(--muted)}
+.opt .per{font-size:13px}
+.opt .save{font-size:13px;margin:8px 0 0}
+.opt ul{font-size:13.5px;margin:10px 0 14px}
+.opt li{padding:5px 0}
+/* close */
+.two{gap:14px}
+.due{font-size:28px;font-weight:500;letter-spacing:-.02em;margin:2px 0 4px}
+.kv{font-size:14px;padding:6px 0}
+.check{font-size:14px;padding:7px 0;align-items:center}
+.check i{width:22px;height:22px;font-size:12px}
+.stack{gap:8px}
+/* pricing menu + consult log */
+.pmenu .row .amt{min-width:96px}
+.pmenu input{height:40px;font-size:16px}
+.search{height:44px;font-size:16px;margin-bottom:6px}
+.rec{padding:12px 4px}
+.rec h3{font-size:15px}
+.rec .meta,.rec .kv{font-size:13px}
+.rec .meta{margin:2px 0 6px}
+.sheet h2{font-size:22px;font-weight:400}
+@media (min-width:900px){
+  .pmenu.cols{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
+  .pmenu.cols .row{border-bottom:1px solid var(--line)}
+}
+@media (max-width:560px){
+  .title,.start .title,.opptitle{font-size:22px}
+  .form{padding:18px 16px} .ev .stat{font-size:28px}
+  .head{flex-direction:column;align-items:flex-start;gap:0}
+  .pmenu .row{grid-template-columns:1fr auto;row-gap:0} .pmenu .row .amt{grid-column:auto;display:block;text-align:right;min-width:76px}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
@@ -870,7 +960,7 @@ function vOptions() {
     <h1 class="title">Same plan, three ways to pay.</h1>
     <p class="lede">Regular price for everything in the plan is <b class="num">${money(p.list)}</b> over 12 months.</p>
     <div class="opts">
-      ${card("membership", memName, MEMBERSHIP.perks.join(" · "), p.mem, money(MEMBERSHIP.monthly) + '<span style="font-size:20px"> /mo</span>', p.mem.extras ? "plus " + money(p.mem.extras) + " in extras · " + money(p.mem.total) + " for the year" : money(p.mem.total) + " for the year")}
+      ${card("membership", memName, MEMBERSHIP.perks.join(" · "), p.mem, money(MEMBERSHIP.monthly) + '<span> /mo</span>', p.mem.extras ? "plus " + money(p.mem.extras) + " in extras · " + money(p.mem.total) + " for the year" : money(p.mem.total) + " for the year")}
       ${card("package", "Package upfront", p.pkg.used.length ? "Prepay " + p.pkg.used.map(u => u.name).join(" + ") + " at a lower per-session price" : "No current package matches this plan", p.pkg, money(p.pkg.total), p.pkg.used.length ? money(p.pkg.today) + " today" + (p.pkg.rest ? " · " + money(p.pkg.rest) + " as you go" : "") : "paid as you go")}
       ${card("payg", "Pay as you go", "Each visit at regular price, no commitment", p.payg, money(p.payg.total), "paid visit by visit")}
     </div>${hint}
@@ -917,18 +1007,18 @@ function vClose() {
 function vPricing() {
   const priceCell = (key, val, sub) => ui.edit ? `<div class="amt"><input inputmode="numeric" data-price="${key}" value="${val}" aria-label="Price"></div>` : `<div class="amt num">${money(val)}<small>${sub}</small></div>`;
   const incl = p => Object.keys(p.items).map(id => SERVICES[id].short + " × " + p.items[id]).join(", ");
-  return `<div class="eyebrow">Pricing menu</div>
+  return `<div class="head"><div><div class="eyebrow">Pricing menu</div>
     <h1 class="title">Services and pricing</h1>
-    <p class="lede">Current prices used in every consult. ${ui.edit ? "Changes save on this device as you type." : ""}</p>
-    <button class="btn small ghost" data-act="editprices">${ui.edit ? "Done editing" : "Edit prices"}</button>
+    <p class="lede">Current prices used in every consult. ${ui.edit ? "Changes save on this device as you type." : ""}</p></div>
+    <button class="btn small ghost" data-act="editprices">${ui.edit ? "Done editing" : "Edit prices"}</button></div>
     <div class="sect">Membership</div>
     <div class="card rows pmenu"><div class="row"><div><div class="nm">${MEMBERSHIP.name}</div><div class="why">${MEMBERSHIP.perks.join(" · ")}</div></div>${priceCell("monthly", MEMBERSHIP.monthly, "per month")}</div></div>
     <div class="sect">Services</div>
-    <div class="card rows pmenu">${ORDER.map(id => { const s = SERVICES[id]; const notes = [];
+    <div class="card rows pmenu cols">${ORDER.map(id => { const s = SERVICES[id]; const notes = [];
       if (s.member) notes.push("Member monthly treatment"); if (s.memberOff) notes.push(Math.round(s.memberOff * 100) + "% off for members"); if (s.intro) notes.push("New-client intro " + money(s.intro)); if (s.medical) notes.push("Medical exam first");
       return `<div class="row"><div><div class="nm">${s.name}</div><div class="why">${notes.join(" · ") || "&nbsp;"}</div></div>${priceCell("s:" + id, s.price, "per " + s.unit)}</div>`; }).join("")}</div>
     <div class="sect">Packages</div>
-    <div class="card rows pmenu">${PACKAGES.map(p => { const full = listTotal(p.items);
+    <div class="card rows pmenu cols">${PACKAGES.map(p => { const full = listTotal(p.items);
       return `<div class="row"><div><div class="nm">${p.name}</div><div class="why">${incl(p)} · regular ${money(full)}${full - p.price > 0 ? " · saves " + money(full - p.price) : ""}</div></div>${priceCell("p:" + p.id, p.price, "prepaid")}</div>`; }).join("")}</div>`;
 }
 
