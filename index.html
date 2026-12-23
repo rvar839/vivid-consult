@@ -515,10 +515,23 @@ main{padding-top:20px;padding-bottom:28px}
 .alt .row .amt{min-width:150px}
 @media (max-width:820px){.mem{grid-template-columns:1fr} .memside{border-right:0;border-bottom:1px solid var(--line)}}
 @media (max-width:560px){.alt .row{grid-template-columns:1fr auto} .alt .row .amt{grid-column:auto;display:block;text-align:right;min-width:0} .alt .row .btn{grid-column:1/-1}}
+/* packet preview on the last step */
+.packet{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.packet>div{padding:14px 18px 16px;border-bottom:1px solid var(--line)}
+.packet>div:nth-child(odd){border-right:1px solid var(--line)}
+.packet>div:nth-last-child(-n+2){border-bottom:0}
+.packet .sect{border-top:0;padding-top:0;margin:0 0 8px;color:var(--muted)}
+.pkline{display:flex;gap:10px;align-items:baseline;font-size:14px;padding:2px 0}
+.pkline i{flex:none;width:10px;height:10px;border:1px solid var(--ink)} .pkline i.on{background:var(--ink)}
+.pkplan{display:flex;justify-content:space-between;gap:12px;font-size:15px} .pkplan b{font-weight:600}
+.finish{display:flex;align-items:center;gap:16px;margin-top:14px;flex-wrap:wrap}
+.kv.pk{align-items:center} .kv.pk .btn{min-height:34px;padding:0 12px}
+@media (max-width:760px){.packet{grid-template-columns:1fr} .packet>div{border-right:0!important;border-bottom:1px solid var(--line)!important} .packet>div:last-child{border-bottom:0!important}}
 /* plan calendar */
 .cal table{table-layout:fixed;min-width:620px}
 .cal th:first-child,.cal td:first-child{width:150px} .cal td:first-child{font-size:14px}
-.cal th:last-child,.cal td:last-child{width:112px;text-align:right}
+.cal th:last-child,.cal td:last-child{width:64px;text-align:right;color:var(--muted);font-size:13px}
+.cal .rm{width:28px;height:28px;font-size:16px;color:var(--muted);vertical-align:middle}
 .cal td{padding:5px 2px}
 .stepper.mini{display:inline-flex}
 .stepper.mini button{width:34px;height:34px;font-size:18px}
@@ -1027,9 +1040,10 @@ function vPlan() {
   const held = ORDER.filter(id => svcStatus(id).st === "block" && state.goals.some(g => goal(g).rx[id]));
   const adds = ORDER.filter(id => !state.plan[id]).map(id => `<button class="add" data-act="qty" data-id="${id}" data-d="1" ${svcStatus(id).st === "block" ? "disabled" : ""}>+ ${SERVICES[id].short}</button>`).join("");
   const mo = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
+  const rec = recommend();          // the set plan is fixed; only a treatment added by hand below can be taken back off
   const months = id => id === "kit" || SERVICES[id].quote ? [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] : schedule(id, state.plan[id]);   // one-time items start in month 1
   const cal = ids.map(id => `<tr><td>${SERVICES[id].short}</td>${months(id).map(c => `<td>${c ? `<span class="dot">${c > 1 ? c : ""}</span>` : '<span class="nodot"></span>'}</td>`).join("")}
-      <td><div class="stepper mini"><button data-act="qty" data-id="${id}" data-d="-1" aria-label="Fewer ${SERVICES[id].short}">−</button><output class="num">${state.plan[id]}</output><button data-act="qty" data-id="${id}" data-d="1" aria-label="More ${SERVICES[id].short}">+</button></div></td></tr>`).join("");
+      <td class="num">${state.plan[id]}×${rec[id] ? "" : ` <button class="rm" data-act="qty" data-id="${id}" data-d="-${state.plan[id]}" aria-label="Remove ${SERVICES[id].short}">×</button>`}</td></tr>`).join("");
   return `<div class="eyebrow">Step 5 · Your plan</div>
     <h1 class="title">${first() ? esc(first()) + "'s" : "Your"} 12-month plan</h1>
     <p class="lede">A core treatment every month, cycling RF, cavitation, microneedling and HydroDiamond, plus the injectables and extras for your goals.</p>
@@ -1086,35 +1100,23 @@ function optionName(p) { return state.option === "membership" ? (p.needsMem ? ME
 
 function vClose() {
   ensurePlan();
-  const { p, o } = chosen(); if (!state.option) state.option = p.best;
-  const firstId = planIds().find(id => id !== "kit" && id !== "red") || planIds()[0];
-  const due = state.option === "membership" ? MEMBERSHIP.monthly : state.option === "package" ? o.today : (firstId ? SERVICES[firstId].price - (o.intro && o.intro.id === firstId ? o.intro.off : 0) : 0);
-  const dueNote = state.option === "membership" ? "First month today, then " + money(MEMBERSHIP.monthly) + " each month. Extras are billed when used." : state.option === "package" ? "Package paid today. Anything outside the package is paid at the visit." : "First visit only. Each later visit is paid on the day.";
-  const tasks = [["rung", "Sale rung up in " + CLINIC.pos], ["terms", "Written terms and cancellation policy reviewed"], ["booked", "Next visit booked"], ["chart", "Intake and consent sent for the chart"], ["packet", "Packet handed over"]];
-  return `<div class="eyebrow">Step 7 · Let's get you started</div>
+  if (!state.option) state.option = priceAll().best;
+  const { p, o } = chosen(), rx = rxSuggest(), done = state.status === "completed";
+  const flags = FLAGS.filter(f => state.flags.includes(f.id));
+  const mark = (on, t) => `<div class="pkline"><i class="${on ? "on" : ""}"></i><span>${t}</span></div>`;
+  return `<div class="eyebrow">Step 7 · Your packet</div>
     <h1 class="title">${first() ? esc(first()) + ", here's" : "Here's"} your plan.</h1>
-    <p class="lede">${state.goals.slice(0, 3).map(g => goal(g).t).join(", ") || "Your goals"}, mapped over 12 months.</p>
-    <div class="two">
-      <div class="card pad">
-        <div class="eyebrow">${optionName(p)}</div>
-        <div class="due num">${money(due)}</div><div class="note">due today · ${dueNote}</div>
-        <div style="margin-top:16px">${o.lines.map(l => `<div class="kv"><span>${l.label}</span><b class="num">${l.quote ? "Quoted at visit" : l.incl ? "Included" : (l.amt < 0 ? "−" + money(-l.amt) : money(l.amt))}</b></div>`).join("")}
-          <div class="kv"><span><b>12-month total</b></span><b class="num">${money(o.total)}</b></div>
-          ${p.list - o.total > 0 ? `<div class="kv"><span style="color:var(--good)">Saved against regular pricing</span><b class="num" style="color:var(--good)">${money(p.list - o.total)}</b></div>` : ""}</div>
-        <div class="sect">First visit</div>
-        <label class="field" style="margin:0"><span>DATE OF NEXT VISIT</span><input id="f-next" type="date" value="${esc(state.next)}"></label>
-        <p class="note" style="margin:8px 0 0">${firstId ? "Starting with " + SERVICES[firstId].short + "." : ""}</p>
-      </div>
-      <div class="stack">
-        <div class="card pad"><div class="eyebrow">Take-home packet</div>
-          <p class="note" style="margin:0 0 14px">Goals, plan, the research we looked at, pricing, aftercare and next steps, as a PDF you can AirDrop or text.</p>
-          <div class="stack"><button class="btn" data-act="pdf">Create packet PDF</button>
-          <button class="btn ghost" data-act="save" data-v="closed">Save as closed sale</button>
-          <button class="btn ghost" data-act="save" data-v="followup">Not today · save for follow-up</button></div>
-          ${state.status ? `<p class="note" style="margin:12px 0 0;color:var(--good)">Saved to the shared consult log as ${state.status === "closed" ? "a closed sale" : "a follow-up"}.</p>` : ""}</div>
-        <div class="card pad"><div class="eyebrow">Before they leave</div>
-          ${tasks.map(t => `<button class="check ${state.checks[t[0]] ? "on" : ""}" data-act="check" data-id="${t[0]}" aria-pressed="${!!state.checks[t[0]]}"><i>✓</i><span>${t[1]}</span></button>`).join("")}</div>
-      </div></div>`;
+    <p class="lede">One page to take home: your goals, safety notes, the research, your recommended plan and other prescriptions to consider.</p>
+    <div class="card packet">
+      <div><div class="sect">Your goals</div>${state.goals.map(g => mark(!!state.top[g], goal(g).t + (state.top[g] ? ' <span class="tag gold">Top priority</span>' : ""))).join("") || '<p class="note">No goals picked.</p>'}</div>
+      <div><div class="sect">Safety notes</div>${flags.map(f => mark(true, f.t)).join("") || '<p class="note" style="margin:0">None of the screened items apply.</p>'}</div>
+      <div><div class="sect">Recommended plan</div><div class="pkplan"><b>${optionName(p)}</b><b class="num">${money(o.total)} for 12 months</b></div>
+        <p class="note" style="margin:4px 0 0">${esc(planIds().map(id => SERVICES[id].short + " × " + state.plan[id]).join(", "))}</p></div>
+      <div><div class="sect">Other prescriptions to consider</div>${rx.mine.map(g => `<p class="note" style="margin:0 0 4px"><b style="color:var(--ink)">${g.label}.</b> ${g.items}</p>`).join("")}
+        <p class="note" style="margin:0">${rx.mine.length ? "Also available" : "Through our medical team"}: ${rx.also.join(", ")}. ${RX_URL}</p></div>
+    </div>
+    <div class="finish"><button class="btn" data-act="pdf">${done ? "Create packet PDF again" : "Create packet PDF"}</button>
+      <p class="note" style="margin:0">${done ? `<b style="color:var(--good)">Consult complete.</b> The packet is filed in the consult log under ${esc(state.client.last.trim())}, ${esc(fmtPhone(state.client.phone))}.` : "Creating the packet completes the consult and files a copy in the consult log."}</p></div>`;
 }
 
 function vPricing() {
@@ -1148,17 +1150,19 @@ function logList() {
   const hits = q ? all.filter(r => r.last_name.toLowerCase().includes(q) || (qd.length > 2 && r.phone.includes(qd))) : all;
   if (!all.length) return '<p class="note">No consults saved yet. They appear here when you save one on the last step.</p>';
   if (!hits.length) return '<p class="note">No saved consult matches that name.</p>';
-  return hits.map(r => `<article class="card rec"><h3>${esc(r.last_name)} <span class="tag ${r.status === "closed" ? "good" : "warn"}">${r.status === "closed" ? "Closed sale" : "Follow-up"}</span></h3>
+  const packets = phone => (ui.packets || []).filter(k => k.phone === phone);
+  return hits.map(r => `<article class="card rec"><h3>${esc(r.last_name)} <span class="tag ${r.status === "followup" ? "warn" : "good"}">${r.status === "closed" ? "Closed sale" : r.status === "completed" ? "Consult complete" : "Follow-up"}</span></h3>
     <div class="meta">${esc(fmtPhone(r.phone))} · ${esc(niceDate(r.updated_at))} · ${r.client_type === "existing" ? "Existing client" : "New client"}${r.provider ? " · with " + esc(r.provider) : ""}</div>
     <div class="kv"><span>Last recommended</span><b style="white-space:normal;text-align:right">${esc(r.recommended)}</b></div>
     <div class="kv"><span>${esc(r.plan_option)}</span><b class="num">${money(r.total_12mo)} / 12 mo</b></div>
-    ${r.next_visit ? `<div class="kv"><span>Next visit</span><b>${esc(r.next_visit)}</b></div>` : ""}</article>`).join("");
+    ${r.next_visit ? `<div class="kv"><span>Next visit</span><b>${esc(r.next_visit)}</b></div>` : ""}
+    ${packets(r.phone).map(k => `<div class="kv pk"><span>Packet · ${esc(niceDate(k.created_at))} · ${esc(k.plan_option)} · ${money(k.total_12mo)}</span><button class="btn small ghost" data-act="openpdf" data-id="${k.id}">Open PDF</button></div>`).join("")}</article>`).join("");
 }
 function vLog() {
   const n = (ui.rows || []).length, pend = store.get("vivid.pending.v1", []).length;
   return `<div class="eyebrow">Consult log</div>
     <h1 class="title">Past consults</h1>
-    <p class="lede">Shared across every device. Holds last name, mobile number and what was last recommended; health answers are never saved.</p>
+    <p class="lede">Shared across every device. Each client is filed once by mobile number, with every packet PDF made for them. Safety answers are left out of the saved copies.</p>
     ${pend ? `<div class="hint" style="margin:0 0 16px">${pend} consult${pend > 1 ? "s are" : " is"} waiting on this device to sync. <button class="btn small ghost" data-act="sync" style="margin-left:8px">Sync now</button></div>` : ""}
     <input class="search" id="f-search" type="search" autocomplete="off" placeholder="Search by last name or phone" value="${esc(ui.q)}" aria-label="Search consults by last name">
     <div id="loglist">${logList()}</div>
@@ -1235,13 +1239,13 @@ async function api(action, extra) {
 }
 async function loadLog() {
   ui.logState = "loading";
-  try { ui.rows = (await api("list")).rows || []; ui.logState = "ok"; } catch (e) { ui.logState = "error"; }
+  try { const r = await api("list"); ui.rows = r.rows || []; ui.packets = r.packets || []; ui.logState = "ok"; } catch (e) { ui.logState = "error"; }
   if (ui.view === "log") { const L = $("#loglist"); if (L) render(); }
   const P = $("#prior"); if (P) P.innerHTML = priorNote();
 }
 async function flushPending() {
   let q = store.get("vivid.pending.v1", []);
-  while (q.length) { try { await api("save", { record: q[0] }); } catch (e) { break; } q = q.slice(1); store.set("vivid.pending.v1", q); }
+  while (q.length) { try { await api(q[0].pdf_b64 ? "packet_save" : "save", { record: q[0] }); } catch (e) { break; } q = q.slice(1); store.set("vivid.pending.v1", q); }
   return q.length;
 }
 async function saveConsult(status) {
@@ -1263,71 +1267,103 @@ function copyLog() {
 
 /* ===================== PDF packet ===================== */
 function pdfSafe(s) { return String(s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u2212/g, "-").replace(/\u2013|\u2014/g, "-").replace(/\u00B7/g, "|").replace(/[^\x00-\xFF]/g, ""); }
-function buildPdf() {
-  const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: "pt", format: "letter" });
-  const W = 612, H = 792, M = 54, CW = W - M * 2; let y = 0;
-  const bronze = [10, 10, 10], ink = [10, 10, 10], mute = [110, 110, 110], rule = [10, 10, 10];
-  const { p, o } = chosen();
-  const need = h => { if (y + h > H - 60) { doc.addPage(); y = M; } };
-  const text = (s, opt) => { opt = opt || {}; doc.setFont(opt.font || "helvetica", opt.style || "normal"); doc.setFontSize(opt.size || 10.5); doc.setTextColor(...(opt.color || ink));
-    const lines = doc.splitTextToSize(pdfSafe(s), opt.w || CW), lh = (opt.size || 10.5) * 1.38;
-    for (const ln of lines) { need(lh); doc.text(ln, opt.x || M, y + (opt.size || 10.5)); y += lh; } y += opt.after || 0; };
-  const h2 = s => { y += 14; need(40); doc.setDrawColor(...rule); doc.setLineWidth(0.5); doc.line(M, y, W - M, y); y += 12; doc.setCharSpace(1.4); text(s.toUpperCase(), { size: 8, style: "bold", color: bronze, after: 5 }); doc.setCharSpace(0); };
-  const pair = (a, b, bold) => { need(17); doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(10.5); doc.setTextColor(...ink);
-    const la = doc.splitTextToSize(pdfSafe(a), CW - 110); doc.text(la, M, y + 10.5); doc.text(pdfSafe(b), W - M, y + 10.5, { align: "right" }); y += la.length * 14.5 + 2; };
-
-  // header: logo, client name, hairline
-  doc.addImage(LOGO, "PNG", M, 44, 132, 132 * 184 / 563);
-  doc.setCharSpace(1.6); doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...ink); doc.text("YOUR PERSONAL TREATMENT PLAN", W - M, 56, { align: "right" }); doc.setCharSpace(0);
-  doc.setFont("helvetica", "normal"); doc.setFontSize(26); doc.setTextColor(...ink); doc.text(pdfSafe(fullName() || "Your plan"), M, 132);
-  doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...mute);
-  doc.text(pdfSafe(new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) + (state.provider.trim() ? "  |  Prepared with " + state.provider.trim() : "")), W - M, 132, { align: "right" });
-  y = 142;
-
-  h2("What you want to see");
-  state.goals.forEach((g, i) => text((i + 1) + ".  " + goal(g).t + (state.top[g] ? "  (top priority)" : "") + "  -  " + goal(g).d, { after: 1 }));
-
-  h2("Your 12-month plan");
-  planIds().forEach(id => pair(SERVICES[id].name + "  x " + state.plan[id] + "   (" + timing(id, state.plan[id]) + ")", SERVICES[id].quote ? "Quoted at visit" : money(state.plan[id] * SERVICES[id].price)));
-  pair("Regular price, 12 months", money(p.list), true);
-
-  h2("Your investment: " + optionName(p));
-  o.lines.forEach(l => pair(l.label, l.quote ? "Quoted at visit" : l.incl ? "Included" : (l.amt < 0 ? "-" + money(-l.amt) : money(l.amt))));
-  pair("12-month total", money(o.total), true);
-  if (p.list - o.total > 0) pair("Saved against regular pricing", money(p.list - o.total));
-  y += 4;
-  if (state.option === "membership") text("Membership is " + money(MEMBERSHIP.monthly) + " per month and includes: " + MEMBERSHIP.perks.join("; ") + ". Extras are billed when used. Written terms and cancellation policy are provided at enrollment.", { size: 9.5, color: mute });
-  else text("Also available: " + (p.needsMem ? MEMBERSHIP.bodyName : MEMBERSHIP.name) + " membership at " + money(MEMBERSHIP.monthly) + " per month (" + money(p.mem.total) + " for this plan over 12 months). Monthly payments are available through Cherry.", { size: 9.5, color: mute });
-
-  h2("What the research shows");
-  for (const [gid, k] of evidenceCards().cards) { const e = EVIDENCE[k];
-    need(60); text(e.use + ":  " + e.stat + "  " + e.what + ".", { style: "bold", after: 1 }); text(e.more, { size: 9.5, color: mute, after: 1 });
-    if (e.src.length) text("Source: " + e.src.map(s => s[0]).join("; "), { size: 8.5, color: mute, after: 6 }); else y += 6; }
-  text("These are typical results from published studies. Individual results vary and are not guaranteed.", { size: 9, style: "italic", color: mute });
-
-  const care = planIds().filter(id => AFTERCARE[id] && id !== "hmn" || id === "hmn");
-  if (care.length) { h2("Care notes"); const done = new Set();
-    care.forEach(id => { const key = id === "hmn" ? "mn" : id; if (done.has(key) || !AFTERCARE[key]) return; done.add(key);
-      need(40); text(SERVICES[id].short, { style: "bold", after: 0 }); AFTERCARE[key].forEach(t => text("-  " + t, { size: 9.5, x: M + 8, w: CW - 8, color: mute })); y += 4; }); }
-  const around = planIds().filter(id => svcStatus(id).st === "caution");
-  if (around.length) { h2("We will plan around"); around.forEach(id => text(SERVICES[id].short + ": " + svcStatus(id).why.join("; "), { size: 9.5 })); }
-
-  h2("Next steps");
-  if (state.next) { const d = new Date(state.next + "T12:00:00"); text("Your next visit: " + d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }), { style: "bold" }); }
-  text("Injectables and prescription treatments require an exam with a medical provider before treatment. Your provider confirms the final plan at each visit.");
-  text("Questions? Call or text " + CLINIC.phone + ".   " + CLINIC.address, { after: 6 });
-  text("This plan is an estimate based on prices on the date above and is not a medical record or a guarantee of results.", { size: 8.5, color: mute });
-
-  const n = doc.getNumberOfPages();
-  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...mute); doc.text("VIVIDCENTRE  |  " + CLINIC.phone + "  |  Page " + i + " of " + n, W / 2, H - 30, { align: "center" }); }
-  return doc;
+/* Other prescriptions, from the catalog at peptides.vividcentre.com as listed Dec 23 2026. Update names and prices here when that page changes.
+   goals = the outcomes that make a group relevant; svc = the service the safety check screens it under. */
+const RX_URL = "peptides.vividcentre.com";
+const RX = [
+  { label: "Weight loss",            goals: ["weight"],            svc: "glp",    items: "Semaglutide $209/mo, oral semaglutide $209/mo, tirzepatide $299/mo" },
+  { label: "Microdose GLP-1 blends", goals: ["appetite"],          svc: "micro",  items: "Semaglutide or tirzepatide with B12 and NAD+, $179/mo" },
+  { label: "Longevity and energy",   goals: ["energy", "sleep"],   svc: "serm",   items: "Sermorelin $229, NAD+ $229, glutathione $149, B12 MIC $145 per 4 weeks" },
+  { label: "Hair",                   goals: ["hair"],              svc: "hairrx", items: "Minoxidil from $59/mo, dutasteride from $59/mo, combination blends from $79/mo" },
+  { label: "Testosterone",           goals: ["lowt"],              svc: "trt",    items: "Testosterone cypionate from $169/mo; enclomiphene priced at consultation" },
+  { label: "Hormone therapy",        goals: [],                    svc: "",       items: "" },
+  { label: "ED",                     goals: [],                    svc: "",       items: "" }
+];
+function rxSuggest() {              // groups that match the client's goals (not on hold), then the rest by name only
+  const ok = g => !g.svc || svcStatus(g.svc).st !== "block";
+  const mine = RX.filter(g => ok(g) && g.goals.some(id => state.goals.includes(id)));
+  return { mine, also: RX.filter(g => ok(g) && !mine.includes(g)).map(g => g.label === "ED" ? g.label : g.label[0].toLowerCase() + g.label.slice(1)) };
 }
-async function makePacket() {
-  if (!window.jspdf) { toast("The PDF tool is still loading. Check the connection and try again."); return; }
-  let blob, name;
-  try { blob = buildPdf().output("blob"); name = "Vivid Plan - " + (fullName().replace(/[^A-Za-z0-9 _-]/g, "") || "Client") + ".pdf"; }
-  catch (e) { toast("Could not build the PDF."); return; }
-  state.checks.packet = true; render();
+
+function drawPacket(doc, k, maxEv, opts) {   // one letter page; k scales the type so everything fits. Returns { doc, fit }.
+  const W = 612, H = 792, M = 44, CW = W - M * 2, ink = [10, 10, 10], mute = [105, 100, 91], line = [205, 198, 184];
+  const { p, o } = chosen(); let y = 0;
+  const set = (size, style, color) => { doc.setFont("helvetica", style || "normal"); doc.setFontSize(size * k); doc.setTextColor(...(color || ink)); };
+  const put = (str, x, w, o2) => { o2 = o2 || {}; const size = o2.size || 9; set(size, o2.style, o2.color);     // wrapped text at y; returns the y below it
+    const lines = doc.splitTextToSize(pdfSafe(str), w), lh = size * k * 1.32; let yy = o2.y == null ? y : o2.y;
+    for (const ln of lines) { doc.text(ln, o2.right ? x + w : x, yy + size * k, o2.right ? { align: "right" } : undefined); yy += lh; } return yy; };
+  const head = (str, x) => { doc.setCharSpace(1.3); set(7, "bold"); doc.text(pdfSafe(str.toUpperCase()), x == null ? M : x, y + 7 * k); doc.setCharSpace(0); };
+  const rule = (yy, c, x1, x2) => { doc.setDrawColor(...(c || ink)); doc.setLineWidth(0.5); doc.line(x1 == null ? M : x1, yy, x2 == null ? W - M : x2, yy); };
+  const section = str => { y += 11 * k; rule(y); y += 8 * k; head(str); y += 15 * k; };
+  const box = (x, yy, on) => { const d = 6.5 * k; doc.setDrawColor(...ink); doc.setFillColor(...ink); doc.setLineWidth(0.6); doc.rect(x, yy + 1.5 * k, d, d, on ? "FD" : "S"); };
+
+  // header
+  doc.addImage(LOGO, "PNG", M, 34, 104, 104 * 184 / 563);
+  doc.setCharSpace(1.5); set(7, "normal"); doc.text("PERSONAL TREATMENT PLAN", W - M, 44, { align: "right" }); doc.setCharSpace(0);
+  set(21, "normal"); doc.text(pdfSafe(fullName() || "Your plan"), M, 100);
+  set(9, "normal", mute);
+  doc.text(pdfSafe(fmtPhone(state.client.phone) + "  |  " + new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })), W - M, 88, { align: "right" });
+  if (state.provider.trim()) doc.text(pdfSafe("Prepared with " + state.provider.trim()), W - M, 100, { align: "right" });
+  y = 104;
+
+  // goals and safety notes, side by side
+  y += 7 * k; rule(y); y += 8 * k;
+  const colW = (CW - 28) / 2, x2 = M + colW + 28, top0 = y;
+  head("Your goals"); head("Safety notes", x2); y += 15 * k;
+  let ya = y, yb = y;
+  state.goals.forEach(g => { box(M, ya, !!state.top[g]); ya = put(goal(g).t + (state.top[g] ? "  (top priority)" : ""), M + 13 * k, colW - 13 * k, { y: ya, size: 9.5, style: state.top[g] ? "bold" : "normal" }) + 2.5 * k; });
+  if (!opts.safety) yb = put("Kept on the client's copy only.", x2, colW, { y: yb, size: 9, color: mute });
+  else { const fl = FLAGS.filter(f => state.flags.includes(f.id));
+    if (!fl.length) yb = put("None of the screened items apply.", x2, colW, { y: yb, size: 9.5 });
+    fl.forEach(f => { box(x2, yb, true); yb = put(f.t, x2 + 13 * k, colW - 13 * k, { y: yb, size: 9.5 }) + 2.5 * k; }); }
+  y = Math.max(ya, yb);
+
+  // evidence
+  const all = evidenceCards().cards, cards = all.slice(0, maxEv);
+  if (all.length) {
+    section("What the research shows");
+    const c1 = 128, c2 = 96, c4 = 122, g = 10, c3 = CW - c1 - c2 - c4 - g * 3;
+    cards.forEach(([gid, key], i) => { const e = EVIDENCE[key]; if (i) { rule(y, line); y += 4 * k; }
+      const e1 = put(goal(gid).t, M, c1, { size: 8.5 }), e2 = put(e.use, M + c1 + g, c2, { size: 8.5, style: "bold" });
+      const e3 = put(e.stat + " " + e.what, M + c1 + c2 + g * 2, c3, { size: 8.5 });
+      const e4 = put((e.src[0] ? e.src[0][0] : e.grade), M + c1 + c2 + c3 + g * 3, c4, { size: 7, color: mute });
+      y = Math.max(e1, e2, e3, e4) + 3.5 * k; });
+    y = put((all.length > cards.length ? (all.length - cards.length) + " more reviewed in your consult. " : "") + "Typical results from published studies. Individual results vary and are not guaranteed.", M, CW, { size: 7.5, style: "italic", color: mute });
+  }
+
+  // recommended plan
+  section("Recommended plan");
+  set(13, "bold"); doc.text(pdfSafe(optionName(p)), M, y + 11 * k);
+  set(13, "bold"); doc.text(pdfSafe(money(o.total) + " for 12 months"), W - M, y + 11 * k, { align: "right" }); y += 18 * k;
+  if (state.option === "membership") y = put(money(MEMBERSHIP.monthly) + " a month. " + MEMBERSHIP.perks.join("; ") + ".", M, CW, { size: 8.5, color: mute }) + 5 * k;
+  else y += 2 * k;
+  ya = y; yb = y;
+  planIds().forEach(id => { ya = put(SERVICES[id].short + " x " + state.plan[id] + "   " + timing(id, state.plan[id]).toLowerCase(), M, colW, { y: ya, size: 9 }) + 1.5 * k; });
+  const pair = (a2, b2, o2) => { put(b2, x2, colW, Object.assign({ y: yb, size: 9, right: true }, o2)); yb = put(a2, x2, colW - 80, Object.assign({ y: yb, size: 9 }, o2)) + 1.5 * k; };
+  o.lines.forEach(l => pair(l.label, l.quote ? "Quoted at visit" : l.incl ? "Included" : (l.amt < 0 ? "-" + money(-l.amt) : money(l.amt))));
+  pair("12-month total", money(o.total), { style: "bold" });
+  if (state.option !== "payg" && p.payg.total - o.total > 0) { pair("Same plan as single visits", money(p.payg.total), { color: mute }); pair("You keep", money(p.payg.total - o.total), { style: "bold" }); }
+  y = Math.max(ya, yb);
+
+  // other prescriptions
+  const rx = rxSuggest();
+  section("Other prescriptions to consider");
+  rx.mine.forEach(g2 => { const e1 = put(g2.label, M, 128, { size: 9, style: "bold" }), e2 = put(g2.items, M + 138, CW - 138, { size: 9 }); y = Math.max(e1, e2) + 2 * k; });
+  y = put((rx.mine.length ? "Also available: " : "Available through our medical team: ") + rx.also.join(", ") + ". Full list at " + RX_URL + ".", M, CW, { size: 9 }) + 2 * k;
+  y = put("Prescriptions are offered only after a clinician finds them appropriate for you. Compounded medications are not evaluated by the FDA.", M, CW, { size: 7.5, color: mute });
+
+  // footer
+  rule(H - 52, line);
+  set(8, "normal", mute); doc.text(pdfSafe(CLINIC.name + "  |  " + CLINIC.phone + "  |  " + CLINIC.address), W / 2, H - 38, { align: "center" });
+  set(7, "normal", mute); doc.text("An estimate based on prices on the date above. Not a medical record or a guarantee of results.", W / 2, H - 27, { align: "center" });
+  return { doc, fit: y <= H - 60 };
+}
+function buildPdf(opts) {            // shrinks the type, then trims the research rows, until it is one page
+  opts = opts || { safety: true }; const { jsPDF } = window.jspdf, fresh = () => new jsPDF({ unit: "pt", format: "letter", compress: true });
+  for (const k of [1, 0.94, 0.88, 0.82, 0.76, 0.7]) { const r = drawPacket(fresh(), k, 99, opts); if (r.fit) return r.doc; }
+  for (let n = 14; n >= 0; n--) { const r = drawPacket(fresh(), 0.7, n, opts); if (r.fit || !n) return r.doc; }
+}
+async function deliverPdf(blob, name) {          // share sheet on iPad and iPhone, download elsewhere
   const file = new File([blob], name, { type: "application/pdf" });
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Your Vivid plan" }); return; } }
   catch (e) { if (e && e.name === "AbortError") return; }
@@ -1335,6 +1371,36 @@ async function makePacket() {
     if (dl) { await dl.save({ filename: name, data: blob }); return; } } catch (e) {}
   try { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast("Packet downloaded."); }
   catch (e) { toast("Sharing is blocked in this preview. It works in Safari on the clinic site."); }
+}
+const packetName = (who, when) => "Vivid Plan - " + (String(who).replace(/[^A-Za-z0-9 _-]/g, "") || "Client") + " - " + when + ".pdf";
+async function makePacket() {        // finishes the consult: builds the one-page PDF, files a copy in the consult log, then hands it over
+  if (!window.jspdf) { toast("The PDF tool is still loading. Check the connection and try again."); return; }
+  let blob, stored;
+  try { blob = buildPdf({ safety: true }).output("blob"); stored = buildPdf({ safety: false }).output("datauristring").split(",")[1]; }   // the filed copy leaves out the safety answers
+  catch (e) { toast("Could not build the PDF."); return; }
+  state.status = "completed"; render();
+  savePacket(stored);
+  await deliverPdf(blob, packetName(fullName(), new Date().toISOString().slice(0, 10)));
+}
+async function savePacket(pdf_b64) {
+  const { p, o } = chosen();
+  const record = { phone: state.client.phone.replace(/\D/g, ""), last_name: state.client.last.trim(), recommended: planText(), plan_option: optionName(p),
+    total_12mo: Math.round(o.total), provider: state.provider.trim(), client_type: state.client.type, status: "completed", next_visit: null, pdf_b64 };
+  const q = store.get("vivid.pending.v1", []); q.push(record);
+  if (!store.set("vivid.pending.v1", q)) {                     // no room to hold it on the device: send it straight away
+    try { await api("packet_save", { record }); toast("Consult complete. Packet saved to the consult log."); loadLog(); } catch (e) { toast("Packet created, but it could not be saved to the consult log."); }
+    return;
+  }
+  const left = await flushPending();
+  if (!left) { toast("Consult complete. Packet saved to the consult log."); loadLog(); }
+  else toast("No connection. The packet is held on this device and will sync when back online.");
+}
+async function openPacket(id) {
+  toast("Opening packet…");
+  try { const r = (await api("packet_get", { id: +id })).packet, bin = atob(r.pdf_b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    await deliverPdf(new Blob([bytes], { type: "application/pdf" }), packetName(r.last_name, String(r.created_at).slice(0, 10))); }
+  catch (e) { toast("Could not open that packet. Check the connection."); }
 }
 
 /* ===================== events ===================== */
@@ -1372,6 +1438,7 @@ document.addEventListener("click", e => {
   else if (a === "pdf") return makePacket();
   else if (a === "save") { saveConsult(v); }
   else if (a === "copylog") return copyLog();
+  else if (a === "openpdf") return openPacket(id);
   else if (a === "sync") return flushPending().then(n => { toast(n ? "Still offline. Will keep trying." : "Synced."); loadLog(); });
   else if (a === "reset") return reset();
   const keepScroll = ["goal", "top", "area", "when", "flag", "clear", "qty", "option", "check", "type", "save"].includes(a), top = $("#main").scrollTop;
