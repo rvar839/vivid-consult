@@ -1316,17 +1316,18 @@ function drawPacket(doc, k, maxEv, opts) {   // one letter page; k scales the ty
     fl.forEach(f => { box(x2, yb, true); yb = put(f.t, x2 + 13 * k, colW - 13 * k, { y: yb, size: 9.5 }) + 2.5 * k; }); }
   y = Math.max(ya, yb);
 
-  // evidence
-  const all = evidenceCards().cards, cards = all.slice(0, maxEv);
+  // research: one row per outcome, with the treatments that help and where the evidence is published (no study figures here)
+  const all = state.goals.map(gid => [gid, goal(gid).ev.filter(key => !(EV_SVC[key] && svcStatus(EV_SVC[key]).st === "block"))]).filter(r => r[1].length), cards = all.slice(0, maxEv);
   if (all.length) {
     section("What the research shows");
-    const c1 = 128, c2 = 96, c4 = 122, g = 10, c3 = CW - c1 - c2 - c4 - g * 3;
-    cards.forEach(([gid, key], i) => { const e = EVIDENCE[key]; if (i) { rule(y, line); y += 4 * k; }
-      const e1 = put(goal(gid).t, M, c1, { size: 8.5 }), e2 = put(e.use, M + c1 + g, c2, { size: 8.5, style: "bold" });
-      const e3 = put(e.stat + " " + e.what, M + c1 + c2 + g * 2, c3, { size: 8.5 });
-      const e4 = put((e.src[0] ? e.src[0][0] : e.grade), M + c1 + c2 + c3 + g * 3, c4, { size: 7, color: mute });
-      y = Math.max(e1, e2, e3, e4) + 3.5 * k; });
-    y = put((all.length > cards.length ? (all.length - cards.length) + " more reviewed in your consult. " : "") + "Typical results from published studies. Individual results vary and are not guaranteed.", M, CW, { size: 7.5, style: "italic", color: mute });
+    const c1 = 180, c2 = 150, g = 12, c3 = CW - c1 - c2 - g * 2;
+    doc.setCharSpace(0.9); set(6.5, "bold", mute); doc.text("OUTCOME", M, y + 7 * k); doc.text("TREATMENT", M + c1 + g, y + 7 * k); doc.text("PUBLISHED SOURCE", M + c1 + c2 + g * 2, y + 7 * k); doc.setCharSpace(0);
+    y += 11 * k; rule(y, line); y += 4 * k;
+    cards.forEach(([gid, keys], i) => { if (i) { rule(y, line); y += 4 * k; }
+      const e1 = put(goal(gid).t, M, c1, { size: 9 }), e2 = put(keys.map(key => EVIDENCE[key].use).join(", "), M + c1 + g, c2, { size: 9, style: "bold" });
+      const e3 = put(keys.map(key => EVIDENCE[key].src[0] ? EVIDENCE[key].src[0][0] : "").filter(Boolean).join("; "), M + c1 + c2 + g * 2, c3, { size: 7.5, color: mute });
+      y = Math.max(e1, e2, e3) + 3.5 * k; });
+    y = put((all.length > cards.length ? (all.length - cards.length) + " more reviewed in your consult. " : "") + "Based on published studies. Individual results vary and are not guaranteed.", M, CW, { size: 7.5, style: "italic", color: mute });
   }
 
   // recommended plan: one table (treatment, when, cost) and one summary line
