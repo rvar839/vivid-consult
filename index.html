@@ -994,7 +994,7 @@ function vGoals() {
     return `<div class="opp ${on ? "on" : ""} ${top ? "top" : ""}">
       <button class="pick" data-act="goal" data-id="${g.id}" aria-pressed="${on}"><span class="tick">✓</span><span><b>${g.t}</b></span></button></div>`; }).join("");
   const next = ui.area < AREAS.length - 1 ? `<button class="btn ghost small" data-act="area" data-v="${ui.area + 1}">Next: ${AREAS[ui.area + 1]} →</button>` : "";
-  const mine = state.goals.length ? `<div class="sect">Your list</div><div class="mine">${state.goals.map((g, i) => `<button class="pill ${state.top[g] ? "top" : ""}" data-act="goal" data-id="${g}" aria-label="Remove ${goal(g).t}"><i>${state.top[g] ? "★" : i + 1}</i>${goal(g).t}<span>×</span></button>`).join("")}</div>` : "";
+  const mine = state.goals.length ? `<div class="sect">Your list</div><div class="mine">${state.goals.map((g, i) => `<button class="pill" data-act="goal" data-id="${g}" aria-label="Remove ${goal(g).t}"><i>${i + 1}</i>${goal(g).t}<span>×</span></button>`).join("")}</div>` : "";
   return `<div class="eyebrow">Step 2 · Opportunities</div>
     <h1 class="title opptitle">Opportunities for Health and Wellness Optimization</h1>
     <p class="lede">${first() ? esc(first()) + ", tap" : "Tap"} anything you would like to look or feel better.</p>
@@ -1029,7 +1029,7 @@ function vEvidence() {
       return `<div class="evrow"><div class="evm">${e.use}</div>
         <div class="evo"><b class="num">${e.stat}</b> ${e.what}<small>${e.more}</small></div>
         <div class="evs"><span class="tag ${gradeTag(e.grade)}">${e.grade}</span>${e.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join("")}</div></div>`; }).join("");
-    return `<section class="evg"><h2><i class="num">${i + 1}</i>${goal(gid).t}${state.top[gid] ? ' <span class="tag gold">Top priority</span>' : ""}</h2>
+    return `<section class="evg"><h2><i class="num">${i + 1}</i>${goal(gid).t}</h2>
       ${rows}</section>`; }).join("");
   return `<div class="eyebrow">Step 4 · What the research shows</div>
     <h1 class="title">Real numbers for your goals.</h1>
@@ -1183,7 +1183,7 @@ function canNext() {
 }
 function footSummary() {
   if (state.step === 0) return "First name, last name and mobile number to begin";
-  if (state.step === 1) return state.goals.length ? state.goals.length + " selected" + (Object.keys(state.top).length ? " · " + Object.keys(state.top).length + " top priority" : "") : "Tap at least one thing to improve";
+  if (state.step === 1) return state.goals.length ? state.goals.length + " selected" : "Tap at least one thing to improve";
   if (state.step === 2) return state.flags.length ? state.flags.length + " item" + (state.flags.length > 1 ? "s" : "") + " to plan around" : state.cleared ? "Nothing to plan around" : "Tap any that apply, or None of these";
   if (state.step === 3) return "Typical study results, not guarantees";
   ensurePlan(); const p = priceAll();
