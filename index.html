@@ -505,7 +505,11 @@ main{padding-top:20px;padding-bottom:28px}
 .cmp div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:6px 0;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line)}
 .cmp b{font-weight:500;font-size:15px}
 .cmp .hi{color:var(--ink)} .cmp .hi b{font-size:20px;font-weight:600;letter-spacing:-.01em}
-.cmp .keep{color:var(--good);border-bottom:0} .cmp .keep b{font-weight:600}
+.cmp small{font-size:12px;font-weight:400;color:var(--muted);letter-spacing:0;margin-left:4px} .cmp s{color:var(--muted)}
+.savebox{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 12px;padding:12px 14px;margin-bottom:8px;background:var(--good);color:#fff}
+.savebox span{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:500}
+.savebox b{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1;grid-row:span 2;align-self:center}
+.savebox small{font-size:13px;opacity:.9}
 .lines{list-style:none;padding:0;margin:8px 0 14px;font-size:13px;color:var(--muted)}
 .lines li{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
 .lines li span:last-child{white-space:nowrap;color:var(--ink)}
@@ -660,7 +664,8 @@ const ORDER = ["tox","filler","mn","hmn","peel","rf","lymph","hydro","red","cav"
 /* The only membership is the Vivid Glow Membership. Prescriptions and peptides are always a separate cost.
    One core treatment a month, rotating RF, microneedling, HydroDiamond and cavitation (the services marked member: true). */
 const MEMBERSHIP = { name: "Vivid Glow", monthly: 249, visitsPerYear: 12,
-  perks: ["One core treatment every month: RF, microneedling, HydroDiamond or cavitation", "40% off Botox and Daxxify", "15% off filler", "10% off skincare"] };
+  perks: ["One core treatment every month: RF, microneedling, HydroDiamond or cavitation", "40% off Botox and Daxxify", "15% off filler", "10% off skincare", "Wellness consults and skin checks included"] };
+const MEMBER_INCLUDED = ["visit", "spot"];   // consult visits and skin checks cost a member nothing
 const CORE_FILL = ["rf", "cav", "mn", "hydro"]; // the monthly cycle, in order; added to a face, skin or body plan until the year has 12 core visits
 
 const PACKAGES = [
@@ -936,10 +941,12 @@ function priceMember() {
   for (const id in cov) lines.push({ id, n: cov[id], label: SERVICES[id].short + " × " + cov[id], amt: 0, incl: true });
   for (const id of pricedIds()) {
     const s = SERVICES[id]; let n = s.member ? (ovr[id] || 0) : state.plan[id]; if (!n) continue;
+    if (MEMBER_INCLUDED.includes(id)) { lines.push({ id, n, label: s.short, amt: 0, incl: true }); continue; }
     const unit = s.memberOff ? s.price * (1 - s.memberOff) : s.price, a = n * unit; extras += a;
     lines.push({ id, n, label: s.short + " × " + n + (s.memberOff ? " (" + Math.round(s.memberOff * 100) + "% off)" : ""), amt: a });
   }
-  return { key: "membership", total: fee + extras, lines: addQuotes(lines), used: covered.length, left: MEMBERSHIP.visitsPerYear - covered.length, today: MEMBERSHIP.monthly, fee, extras };
+  quoteIds().forEach(id => lines.push(MEMBER_INCLUDED.includes(id) ? { id, label: SERVICES[id].short, amt: 0, incl: true } : { id, label: SERVICES[id].short, amt: 0, quote: true }));
+  return { key: "membership", total: fee + extras, lines, used: covered.length, left: MEMBERSHIP.visitsPerYear - covered.length, today: MEMBERSHIP.monthly, fee, extras };
 }
 
 function priceAll() {
@@ -1061,7 +1068,9 @@ function vOptions() {
   const memName = MEMBERSHIP.name, sel = k => state.option === k;
   const li = l => `<li><span>${l.label}</span><span class="num">${l.quote ? "Quoted at visit" : l.incl ? "Included" : (l.amt < 0 ? "−" + money(-l.amt) : money(l.amt))}</span></li>`;
   const pick = (k, label, small) => `<button class="btn ${sel(k) ? "" : "ghost"} ${small ? "small" : ""}" data-act="option" data-v="${k}">${sel(k) ? "Selected" : label}</button>`;
-  const keep = p.payg.total - p.mem.total;            // what the same plan costs extra as single visits
+  const keep = p.list - p.mem.total, pct = p.list ? Math.round(keep / p.list * 100) : 0;   // regular price for this exact plan, against the member price
+  const coreN = planIds().filter(id => SERVICES[id].member).reduce((t, id) => t + state.plan[id], 0), coreIn = Math.min(coreN, MEMBERSHIP.visitsPerYear);
+  const coreValue = planIds().filter(id => SERVICES[id].member).flatMap(id => new Array(state.plan[id]).fill(SERVICES[id].price)).sort((a, b) => b - a).slice(0, MEMBERSHIP.visitsPerYear).reduce((t, v) => t + v, 0);
   const versus = t => t - p.mem.total > 0 ? money(t - p.mem.total) + " more than " + memName : t - p.mem.total < 0 ? money(p.mem.total - t) + " less than " + memName : "Same as " + memName;
   const alt = (k, name, sub, o) => `<div class="row ${sel(k) ? "on" : ""}"><div><div class="nm">${name}</div><div class="why">${sub}</div></div>
       <div class="amt num">${money(o.total)}<small>${versus(o.total)}</small></div>${pick(k, "Choose", true)}</div>`;
@@ -1100,12 +1109,13 @@ function vOptions() {
         <ul class="perks">${MEMBERSHIP.perks.map(t => `<li>${t}</li>`).join("")}</ul>
       </div>
       <div class="memmain">
+        ${keep > 0 ? `<div class="savebox"><span>You save with membership</span><b class="num">${money(keep)}</b><small class="num">${pct}% off this plan over 12 months</small></div>` : ""}
         <div class="cmp">
-          <div><span>Single visits at regular price</span><b class="num">${money(p.payg.total)}</b></div>
-          <div class="hi"><span>With ${memName}, 12 months</span><b class="num">${money(p.mem.total)}</b></div>
-          ${keep > 0 ? `<div class="keep"><span>You keep</span><b class="num">${money(keep)}</b></div>` : ""}
+          <div><span>Without membership, at regular price</span><b class="num"><s>${money(p.list)}</s> <small>${money(p.list / 12)}/mo</small></b></div>
+          <div class="hi"><span>As a ${memName} member</span><b class="num">${money(p.mem.total)} <small>${money(p.mem.total / 12)}/mo</small></b></div>
+          ${coreIn ? `<div><span>${coreIn} monthly treatments, worth ${money(coreValue)} at regular price</span><b class="num">${money(p.mem.fee)}</b></div>` : ""}
         </div>
-        <ul class="lines">${p.mem.lines.map(li).join("")}</ul>
+        <ul class="lines">${p.mem.lines.filter(l => !(coreIn && !l.id && l.amt === p.mem.fee)).map(li).join("")}</ul>
         ${pick("membership", "Choose " + memName)}
       </div>
     </div>${hint}
@@ -1370,8 +1380,8 @@ function drawPacket(doc, k, maxEv, opts) {   // one letter page; k scales the ty
   if (state.option === "membership") trow("Membership", "12 months at " + money(MEMBERSHIP.monthly), money(o.fee));
   o.lines.filter(l => !(state.option === "membership" && !l.id && l.amt === o.fee)).forEach(l => trow(l.label, l.id ? timing(l.id, l.n || state.plan[l.id]) : l.amt < 0 ? "One time" : "Paid today", l.quote ? "Quoted at visit" : l.incl ? "Included" : (l.amt < 0 ? "-" + money(-l.amt) : money(l.amt))));
   y += 3 * k; rule(y, line); y += 6 * k;
-  const keep = state.option !== "payg" ? p.payg.total - o.total : 0, cells = [["12-month total", money(o.total)]];
-  if (keep > 0) cells.push(["Same plan as single visits", money(p.payg.total)], ["You keep", money(keep)]);
+  const keep = state.option !== "payg" ? p.list - o.total : 0, cells = [["12-month total", money(o.total)]];
+  if (keep > 0) cells.push(["Same plan at regular price", money(p.list)], ["You save", money(keep)]);
   cells.forEach((c, i) => { const cx = M + i * (CW / 3); doc.setCharSpace(0.9); set(6.5, "bold", mute); doc.text(pdfSafe(c[0].toUpperCase()), cx, y + 7 * k); doc.setCharSpace(0);
     set(13, i === 1 ? "normal" : "bold", i === 1 ? mute : ink); doc.text(pdfSafe(c[1]), cx, y + 23 * k); });
   y += 27 * k;
