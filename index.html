@@ -7,15 +7,15 @@
 <meta name="claude:search" content="A passcode-protected, step-by-step consultation tool for a medical spa, used on an iPad or iPhone with the client watching. Staff pick goals, run a quick safety screen, show study-backed results, build a treatment plan, compare membership, package and single-visit pricing, then make a take-home PDF packet. A sidebar opens the pricing menu and a searchable log of past consults. Black and white minimalist look with sharp sans-serif type and large tap targets. Also called Plan Builder, a consult flow, treatment planner or sales consult app.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Plan Builder">
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#F5F1E8" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#FFFFFF; --surface:#FFFFFF; --sunk:#F4F4F4; --ink:#0A0A0A; --muted:#6E6E6E; --line:#E2E2E2;
-  --accent:#0A0A0A; --accent-soft:#F4F4F4; --on-accent:#FFFFFF;
+  --bg:#F5F1E8; --surface:#F5F1E8; --sunk:#EBE5D8; --ink:#0A0A0A; --muted:#69645B; --line:#DBD4C5;
+  --accent:#0A0A0A; --accent-soft:#EBE5D8; --on-accent:#F5F1E8;
   --good:#17663F; --good-soft:#EAF3EE; --warn:#8A5400; --warn-soft:#F8F1E3; --stop:#B3261E; --stop-soft:#FBECEA;
   --r:0px; --shadow:none; --track:.16em;
   --body:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif; --display:var(--body);
@@ -332,6 +332,22 @@ input::placeholder{color:var(--muted);opacity:.55}
 .opp .star{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;margin-right:10px;background:transparent}
 .pill{font-weight:500}
 .sum,.note,.opp small{font-weight:400}
+/* opportunities: compact, quick to tap */
+.opptitle{font-size:clamp(22px,2.6vw,30px);margin-bottom:6px}
+.opptitle + .lede{font-size:14.5px;margin-bottom:16px}
+.areas{padding-bottom:10px}
+.area{min-height:40px;padding:0 14px;font-size:10.5px}
+.opps{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;border-top:0}
+.opp{padding:0;gap:0}
+.opp .pick{padding:6px 6px;min-height:48px;gap:12px}
+.opp .pick>span:last-child{min-width:0}
+.opp .tick{width:20px;height:20px;font-size:12px}
+.opp b{font-size:15.5px;line-height:1.25;letter-spacing:-.01em}
+.opp small{font-size:12px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opp .star,.opp.top .star{flex:none;width:44px;height:44px;min-height:0;padding:0;margin:0;border:0;background:transparent;font-size:19px;letter-spacing:0;color:var(--muted)}
+.opp.top .star{color:var(--ink)}
+@media (max-width:820px){.opps{grid-template-columns:1fr}}
+@media (max-width:560px){.opp{flex-wrap:nowrap;padding:0} .opp .pick{flex-basis:auto} .opp .star{margin:0} .opp b{font-size:15px}}
 
 /* tiles + chips */
 .tile b{font-weight:400;letter-spacing:-.02em}
@@ -770,7 +786,7 @@ function vGoals() {
   const rows = GOALS.filter(g => g.area === area).map(g => { const on = state.goals.includes(g.id), top = !!state.top[g.id];
     return `<div class="opp ${on ? "on" : ""} ${top ? "top" : ""}">
       <button class="pick" data-act="goal" data-id="${g.id}" aria-pressed="${on}"><span class="tick">✓</span><span><b>${g.t}</b><small>How we help: ${g.d}</small></span></button>
-      ${on ? `<button class="star" data-act="top" data-id="${g.id}" aria-pressed="${top}">${top ? "★ Top priority" : "☆ Make top priority"}</button>` : ""}</div>`; }).join("");
+      ${on ? `<button class="star" data-act="top" data-id="${g.id}" aria-pressed="${top}" aria-label="${top ? "Top priority, tap to remove" : "Make top priority"}">${top ? "★" : "☆"}</button>` : ""}</div>`; }).join("");
   const next = ui.area < AREAS.length - 1 ? `<button class="btn ghost small" data-act="area" data-v="${ui.area + 1}">Next: ${AREAS[ui.area + 1]} →</button>` : "";
   const mine = state.goals.length ? `<div class="sect">Your list</div><div class="mine">${state.goals.map((g, i) => `<button class="pill ${state.top[g] ? "top" : ""}" data-act="goal" data-id="${g}" aria-label="Remove ${goal(g).t}"><i>${state.top[g] ? "★" : i + 1}</i>${goal(g).t}<span>×</span></button>`).join("")}</div>` : "";
   return `<div class="eyebrow">Step 2 · Opportunities</div>
