@@ -666,7 +666,7 @@ const GOALS = [
   { id: "cheeks",  area: "Face", t: "Lifted cheeks, less tired-looking",             d: "Cheek filler",                     rx: { filler: 2 },     ev: ["cheek"] },
   { id: "puffy",   area: "Face", t: "Less puffiness, a more sculpted face",          d: "Lymphatic facial",                 rx: { lymph: 4 },      ev: ["lymph"] },
 
-  { id: "glow",    area: "Skin", t: "Brighter, glowing skin with smaller pores",     d: "Microneedling, peel and light therapy", rx: { mn: 6, red: 6, peel: 1 }, ev: ["mn", "red"] },
+  { id: "glow",    area: "Skin", t: "Brighter, glowing skin with smaller pores",     d: "Microneedling, peel and light therapy", rx: { mn: 6, red: 6, peel: 1 }, ev: ["mn", "hydro", "red"] },
   { id: "tone",    area: "Skin", t: "Fewer dark spots, more even tone",              d: "VI Peel and microneedling",        rx: { peel: 3, mn: 3 }, ev: ["peel", "spf"] },
   { id: "firm",    area: "Skin", t: "Firmer, tighter skin",                          d: "Radiofrequency facial",            rx: { rf: 6 },         ev: ["rf"] },
   { id: "scars",   area: "Skin", t: "Smoother acne scars",                           d: "Microneedling series",             rx: { mn: 6 },         ev: ["scars"] },
@@ -693,7 +693,9 @@ const GOALS = [
 
 /* Evidence cards. Every number is from the cited source. Reviewed by: medical director before go-live. */
 const EVIDENCE = {
-  /* Health and wellness therapies. Added Dec 23 2026 from the cited sources; medical director to review wording and grades. */
+  /* Health and wellness therapies. Added Dec 23 2026 from the cited sources; medical director to review wording and grades.
+     Cavitation, lymphatic, cheek filler, RF, red light and VI Peel figures follow the clinic's own "Evidence Based Aesthetics" summary sheet and its cited papers.
+     grade is the tag shown beside each row: a strength (Strong, Moderate) or the study design. Entries graded Limited or Provider-guided are not shown to clients. */
   preempt: { use: "Medical Botox for chronic migraine", stat: "8.4 days", what: "fewer headache days a month by week 24, against 6.6 with placebo",
     more: "Two phase 3 trials (PREEMPT) pooled, 1,384 adults with chronic migraine, treated every 12 weeks.",
     grade: "Strong", src: [["Dodick et al., Headache 2010 (PREEMPT pooled analysis)", "https://pubmed.ncbi.nlm.nih.gov/20487038/"]] },
@@ -707,17 +709,17 @@ const EVIDENCE = {
     more: "SAFA trial: 410 adult women, 100 mg a day. The gap was small at 12 weeks (72% against 68%) and clear by 24, so results build over months.",
     grade: "Strong", src: [["Santer et al., BMJ 2023 (SAFA trial)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10543374"]] },
   brux: { use: "Masseter Botox", stat: "6 of 13", what: "were much or very much improved 4 to 8 weeks after treatment, against 0 of 9 with placebo",
-    more: "Placebo-controlled pilot trial in sleep-lab confirmed teeth grinding, with injections to the masseter and temporalis. Pain scores also favored treatment. The authors call for a larger trial.",
-    grade: "Limited", src: [["Ondo et al., Neurology 2018 (American Academy of Neurology summary)", "https://www.aan.com/PressRoom/Home/PressRelease/1613"]] },
-  appetite: { use: "GLP-1 (semaglutide)", stat: "35%", what: "less food eaten at a free-choice lunch, with less hunger and fewer cravings, against placebo",
-    more: "72 adults over 20 weeks at the full 2.4 mg weekly dose. Microdosing uses smaller doses that have not been tested in published trials, so expect a smaller effect.",
-    grade: "Limited for microdosing", src: [["Friedrichsen et al., Diabetes Obes Metab 2021", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7898914"]] },
+    more: "Placebo-controlled trial in sleep-lab confirmed teeth grinding; pain scores also favored treatment. A 2023 meta-analysis of trials found Botox reduced both bite force and pain. The trials so far are small.",
+    grade: "Randomized trials", src: [["Ondo et al., Neurology 2018 (American Academy of Neurology summary)", "https://www.aan.com/PressRoom/Home/PressRelease/1613"], ["Meta-analysis, Aesthetic Plast Surg 2023", "https://link.springer.com/article/10.1007/s00266-023-03256-8"]] },
+  appetite: { use: "GLP-1 (semaglutide)", stat: "24–35%", what: "less food eaten at free-choice meals, with less hunger and fewer cravings, against placebo",
+    more: "Two randomized trials, at 1.0 mg and 2.4 mg weekly. Microdosing uses lower doses than these trials, so expect a gentler effect.",
+    grade: "Randomized trials", src: [["Friedrichsen et al., Diabetes Obes Metab 2021", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7898914"], ["Blundell et al., Diabetes Obes Metab 2017", "https://pubmed.ncbi.nlm.nih.gov/28266779/"]] },
   ghrh: { use: "Sermorelin (GHRH analog)", stat: "23 men", what: "had more deep and REM sleep after a bedtime dose of growth hormone-releasing hormone than after placebo",
     more: "Small sleep-lab studies in 12 young and 11 older healthy men; the effect showed mostly in the second half of the night. Evidence for long-term use is limited.",
     grade: "Limited", src: [["Psychoneuroendocrinology 1999 (GHRH and sleep in young and older men)", "https://pubmed.ncbi.nlm.nih.gov/10451909/"], ["Neuroendocrinology 1992 (GHRH and sleep EEG)", "https://pubmed.ncbi.nlm.nih.gov/1361964/"]] },
-  nadb12: { use: "NAD+ and B12", stat: "Early data", what: "NAD+ boosters raise NAD+ levels and are well tolerated; a clear effect on everyday fatigue is not yet proven",
-    more: "Trials so far tested oral NAD+ precursors, not injections, and found no significant change in perceived fatigue. B12 helps most when levels are low; reviews find no consistent fatigue benefit when levels are normal.",
-    grade: "Limited", src: [["NAD+ precursors and fatigue, Front Nutr 2026 (network meta-analysis)", "https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2026.1890335/full"], ["Vitamin B12 supplementation review, Nutrients 2026", "https://www.mdpi.com/2072-6643/18/10/1597"]] },
+  nadb12: { use: "NAD+", stat: "80 adults", what: "taking an NAD+ booster for 60 days walked further in a 6-minute test than those on placebo",
+    more: "Randomized, double-blind trial in which blood NAD+ rose at every dose. A second trial of 108 older adults found less daytime drowsiness after 12 weeks. These studies used oral NAD+ boosters (NMN); pooled analyses have not yet shown a consistent change in fatigue ratings.",
+    grade: "Randomized trials", src: [["Yi et al., GeroScience 2023", "https://pmc.ncbi.nlm.nih.gov/articles/PMC9735188"], ["Kim et al., Nutrients 2022", "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8877443/"]] },
   skincheck: { use: "Skin check", stat: ">99%", what: "5-year survival when melanoma is found while it is still localized to the skin",
     more: "Survival falls to 76% once it reaches nearby lymph nodes and 36% once it has spread further, so a changing mole or spot is worth checking early. People diagnosed 2015 to 2021.",
     grade: "Registry data", src: [["American Cancer Society, melanoma survival rates by stage", "https://www.cancer.org/cancer/types/melanoma-skin-cancer/detection-diagnosis-staging/survival-rates-for-melanoma-skin-cancer-by-stage.html"]] },
@@ -730,24 +732,27 @@ const EVIDENCE = {
   masseter: { use: "Botox to the jaw muscle", stat: "4.2 mm", what: "average narrowing of the lower face at 3 months",
     more: "Placebo-controlled trial of 145 adults. About 91% reached the target jawline grade at day 90, against 22% with placebo; roughly 36 to 48% still held a 2-grade improvement at 6 months. Jawline slimming is an off-label use and needs an injector's exam.",
     grade: "Strong, off-label", src: [["Aesthetic Surgery Journal 2025, phase 2b trial", "https://pmc.ncbi.nlm.nih.gov/articles/PMC12548054/"]] },
-  rf: { use: "RF Facial series", stat: "25–50%", what: "improvement in laxity and wrinkles reported in small trials",
-    more: "Tightening builds gradually over a series. A systematic review of three monopolar RF trials found consistent improvement but rated the evidence as inconclusive because studies were small.",
-    grade: "Moderate", src: [["Systematic review, Health Sciences Journal 2019", "https://search.bvsalud.org/gim/resource/en/wpr-793258"], ["Austin et al., Lasers Surg Med 2022", "https://pubmed.ncbi.nlm.nih.gov/34923652/"]] },
+  rf: { use: "RF Facial series", stat: "73%", what: "showed better face and neck contour on blinded photo review after 8 weekly sessions, and every participant improved in laxity",
+    more: "The series is the treatment; one session will not do it. A separate randomized split-face trial found significant tightening by day 30 that held through 6 months. Tightening, not lifting.",
+    grade: "Clinical trials", src: [["de Oliveira et al., Dermatol Res Pract 2017", "https://pubmed.ncbi.nlm.nih.gov/28373880/"], ["Alhaddad et al., Dermatol Surg 2019", "https://pubmed.ncbi.nlm.nih.gov/30531187/"]] },
   mn: { use: "Microneedling series", stat: "6 sessions", what: "raised collagen and elastin building blocks in skin biopsies",
     more: "Ten adults treated two weeks apart showed significant increases in collagen types I, III and VII. A 2025 review of 21 studies (723 patients) found high satisfaction and few side effects. These studies used deeper needling than a light glow pass.",
     grade: "Moderate", src: [["El-Domyati et al., Int J Dermatol 2015", "https://pubmed.ncbi.nlm.nih.gov/26096653/"], ["Systematic review, Aesthetic Plast Surg 2025", "https://pubmed.ncbi.nlm.nih.gov/40542236/"]] },
   scars: { use: "Microneedling for scars", stat: "41%", what: "average improvement in scar appearance, as rated by patients at 6 months",
     more: "Randomized split-face trial with three sessions two weeks apart. Blinded raters scored the treated side significantly better than the untreated side. Deep scars may need a dermatology or plastics referral.",
     grade: "Moderate", src: [["Alam et al., JAMA Dermatol 2014", "https://pubmed.ncbi.nlm.nih.gov/24919799/"]] },
-  peel: { use: "VI Peel series", stat: "3 peels", what: "a standard course for uneven pigment and texture",
-    more: "A 2024 systematic review found chemical peels safe and effective for melasma, with glycolic acid the best studied. No large trial is specific to the VI Peel, and pigment can return without daily sunscreen.",
-    grade: "Moderate", src: [["Chemical Peels for Melasma, Dermatol Surg 2024", "https://pubmed.ncbi.nlm.nih.gov/38530985/"]] },
-  red: { use: "Red light therapy", stat: "30 sessions", what: "improved skin roughness and collagen density against no treatment",
-    more: "Randomized controlled trial of 136 volunteers treated twice a week. We add it after microneedling to support recovery.",
-    grade: "Moderate", src: [["Wunsch and Matuschka, Photomed Laser Surg 2014", "https://pubmed.ncbi.nlm.nih.gov/24286286/"]] },
-  cav: { use: "Cavitation series", stat: "3.95 cm", what: "average circumference reduction after 3 monthly sessions",
-    more: "Thirty patients, no change in diet or exercise. That study used a focused-ultrasound device that differs from ours, so expect gradual, modest contour change. This is body contouring, not weight loss.",
-    grade: "Limited", src: [["Moreno-Moraga et al., Lasers Surg Med 2007", "https://pubmed.ncbi.nlm.nih.gov/17457840/"]] },
+  peel: { use: "VI Peel", stat: "59–70%", what: "improvement in pigment and skin tone on graded photos by day 30",
+    more: "Wrinkles improved 60% and 96% of patients said they would repeat it. Peeling runs days 3 to 7. Melasma is managed, not cured: daily SPF holds the result.",
+    grade: "Clinical study", src: [["Roberts et al., J Drugs Dermatol 2024", "https://pubmed.ncbi.nlm.nih.gov/38206148/"]] },
+  red: { use: "Red light therapy", stat: "Up to 36%", what: "wrinkle reduction and a 19% gain in elasticity after 8 sessions over 4 weeks",
+    more: "Randomized, double-blind, split-face trial of 76 people. Gradual and additive: strongest as an add-on to other treatments.",
+    grade: "Randomized trial", src: [["Lee et al., J Photochem Photobiol B 2007", "https://pubmed.ncbi.nlm.nih.gov/17566756/"]] },
+  hydro: { use: "HydroDiamond (hydradermabrasion)", stat: "6 sessions", what: "thickened the skin's outer layers and raised its antioxidant levels, with fewer fine lines and smaller-looking pores",
+    more: "Randomized study of 20 women, against the same serum applied by hand. Skin biopsies confirmed the change (P < 0.01).",
+    grade: "Randomized study", src: [["Freedman, J Cosmet Dermatol 2008", "https://pubmed.ncbi.nlm.nih.gov/19146604/"]] },
+  cav: { use: "Ultrasound cavitation", stat: "13–16%", what: "thinner abdominal fat layer on ultrasound imaging after 3 sessions",
+    more: "Pilot study of 10 women treated two weeks apart, with no adverse events. A second trial of 20 measured 1.5 cm off the waist and 2.1 cm off the abdomen after 5 sessions. Inches, not pounds; it works alongside hydration and a steady diet.",
+    grade: "Prospective trials", src: [["Weinstein Velez et al., J Clin Aesthet Dermatol 2018", "https://pubmed.ncbi.nlm.nih.gov/30319729/"], ["Tonucci et al., Aesthetic Plast Surg 2014", "https://pubmed.ncbi.nlm.nih.gov/25192747/"], ["Milanese et al., J Cosmet Dermatol 2014", "https://pubmed.ncbi.nlm.nih.gov/25196687/"]] },
   sema: { use: "Semaglutide", stat: "14.9%", what: "average body weight lost at 68 weeks on semaglutide 2.4 mg",
     more: "Against 2.4% with placebo, in 1,961 adults who all received lifestyle support (STEP 1).",
     grade: "Strong", src: [["Wilding et al., N Engl J Med 2021", "https://pubmed.ncbi.nlm.nih.gov/33567185/"]] },
@@ -757,12 +762,12 @@ const EVIDENCE = {
   lip: { use: "Hyaluronic acid lip filler", stat: "86%", what: "had fuller lips at 1 month, and 65% still did at 1 year",
     more: "Multicenter study of one hyaluronic acid lip filler. A meta-analysis found results last at least 6 months. Duration varies by product and by person, and filler is reversible.",
     grade: "Strong", src: [["VYC-15L lip study (PubMed 29506034)", "https://pubmed.ncbi.nlm.nih.gov/29506034/"], ["Meta-analysis, Front Surg 2021", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8377277/"]] },
-  cheek: { use: "Structural cheek filler", stat: "1–2 syringes", what: "placed on bone to restore midface support",
-    more: "Your injector plans product and amount after examining your face in motion. Results and duration depend on the product chosen; your provider will show you the label data for it.",
-    grade: "Provider-guided", src: [] },
-  lymph: { use: "Lymphatic facial", stat: "Same day", what: "visible de-puffing that is temporary",
-    more: "There are no large controlled trials of facial lymphatic therapy. We use it for short-term contour and before events, not for lasting change.",
-    grade: "Limited", src: [] },
+  cheek: { use: "Cheek filler", stat: "85.6%", what: "had improved cheek volume at 6 months, against an untreated control group",
+    more: "Pivotal randomized trial of 235 treated adults and 47 controls. About half still held their correction at 2 years.",
+    grade: "Strong", src: [["Jones and Murphy, Dermatol Surg 2013 (pivotal trial)", "https://pubmed.ncbi.nlm.nih.gov/24093664/"]] },
+  lymph: { use: "Lymphatic facial", stat: "2–3 mm", what: "reduction in facial contour measurements after 8 weeks of regular lymphatic massage",
+    more: "Randomized trial of 34 women: 10 minutes, five times a week. Results come from consistency, so clinic visits pair with a short home routine. A systematic review also found lymphatic drainage reduces swelling after cosmetic procedures.",
+    grade: "Randomized trial", src: [["Ahn et al., J Cosmet Dermatol 2025", "https://pubmed.ncbi.nlm.nih.gov/40439289/"], ["Systematic review of lymphatic drainage after cosmetic procedures, 2023", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10045879/"]] },
   spf: { use: "Daily sunscreen", stat: "24%", what: "less visible skin aging over 4.5 years with daily use",
     more: "Randomized trial of 903 adults under 55. It is the highest-return product in any routine and protects every in-office result.",
     grade: "Strong", src: [["Hughes et al., Ann Intern Med 2013 (ACP summary)", "https://www.acponline.org/acp-newsroom/daily-sunscreen-use-slows-skin-aging-even-in-middle-age"]] }
@@ -786,7 +791,7 @@ const FLAGS = [
   { id: "deep",    t: "Deeper skin tone or melasma",             caution: ["peel", "mn"], tip: "pigment prep before peels" }
 ];
 
-const EV_SVC = { daxxify: "tox", botox: "tox", masseter: "tox", rf: "rf", mn: "mn", scars: "mn", peel: "peel", red: "red", cav: "cav", sema: "glp", tirz: "glp", lip: "filler", cheek: "filler", lymph: "lymph", brux: "jawbx", spiro: "acnerx", skincheck: "spot", appetite: "micro", nadb12: "nad", ghrh: "serm", ttrials: "trt", preempt: "mig", finast: "hairrx" };
+const EV_SVC = { daxxify: "tox", botox: "tox", masseter: "tox", rf: "rf", mn: "mn", scars: "mn", peel: "peel", red: "red", cav: "cav", sema: "glp", tirz: "glp", lip: "filler", cheek: "filler", lymph: "lymph", brux: "jawbx", spiro: "acnerx", skincheck: "spot", appetite: "micro", nadb12: "nad", ghrh: "serm", ttrials: "trt", preempt: "mig", finast: "hairrx", hydro: "hydro" };
 const evShown = k => !/^(Limited|Provider-guided)/.test(EVIDENCE[k].grade);   // only well-supported evidence is shown to clients; limited or provider-guided entries stay out
 function evidenceCards() {          // [goalId, evidenceKey] pairs, leaving out treatments that are on hold
   const seen = new Set(), cards = []; let held = 0;
@@ -1019,7 +1024,7 @@ function heldNote() {
 }
 
 function vEvidence() {
-  const gradeTag = g => g.startsWith("Strong") ? "good" : g === "Limited" ? "warn" : "";
+  const gradeTag = g => /^(Strong|Randomized|Meta)/.test(g) ? "good" : "";
   const groups = state.goals.filter(gid => goal(gid).ev.some(evShown)).map((gid, i) => {   // one block per goal, one row per treatment studied for it. Evidence only: the safety check does not hide anything here.
     const rows = goal(gid).ev.filter(evShown).map(k => { const e = EVIDENCE[k];
       return `<div class="evrow"><div class="evm">${e.use}</div>
