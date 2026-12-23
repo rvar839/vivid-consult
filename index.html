@@ -515,6 +515,13 @@ main{padding-top:20px;padding-bottom:28px}
 .alt .row .amt{min-width:150px}
 @media (max-width:820px){.mem{grid-template-columns:1fr} .memside{border-right:0;border-bottom:1px solid var(--line)}}
 @media (max-width:560px){.alt .row{grid-template-columns:1fr auto} .alt .row .amt{grid-column:auto;display:block;text-align:right;min-width:0} .alt .row .btn{grid-column:1/-1}}
+/* opportunities as chips */
+.gsect{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:var(--muted);margin:20px 0 10px}
+.gsect:first-of-type{margin-top:6px}
+.gchips{display:flex;flex-wrap:wrap;gap:10px}
+.gchip{min-height:46px;padding:0 20px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:var(--ink);transition:background-color .16s,color .16s,border-color .16s}
+.gchip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+@media (max-width:560px){.gchips{gap:8px} .gchip{min-height:44px;padding:0 15px;font-size:11.5px}}
 /* packet preview on the last step */
 .packet{display:grid;grid-template-columns:1fr 1fr;gap:0}
 .packet>div{padding:14px 18px 16px;border-bottom:1px solid var(--line)}
@@ -657,38 +664,34 @@ const PACKAGES = [
 ];
 
 /* Opportunities: what the client taps, in their own words. d = how we help (the service). rx = starting plan over 12 months. ev = evidence cards. */
-const AREAS = ["Face", "Skin", "Body and weight", "Energy and wellness", "Brows, lashes, lips"];
+const AREAS = ["Face & Skin", "Body", "Wellness", "Brows, Lashes & Lips"];
 const GOALS = [
-  { id: "lines",   area: "Face", t: "Smoother forehead, frown lines and crow's feet", d: "Botox or Daxxify",                rx: { tox: 3 },        ev: ["daxxify", "botox"] },
-  { id: "jaw",     area: "Face", t: "A slimmer, more defined jawline",               d: "Masseter Botox and RF tightening", rx: { tox: 2, rf: 6 }, ev: ["masseter", "rf"] },
-  { id: "clench",  area: "Face", t: "Less jaw clenching, grinding or jaw pain",      d: "Masseter Botox",                   rx: { jawbx: 1, visit: 1 }, ev: ["brux"] },
-  { id: "lips",    area: "Face", t: "Fuller or more defined lips",                   d: "Lip filler",                       rx: { filler: 1 },     ev: ["lip"] },
-  { id: "cheeks",  area: "Face", t: "Lifted cheeks, less tired-looking",             d: "Cheek filler",                     rx: { filler: 2 },     ev: ["cheek"] },
-  { id: "puffy",   area: "Face", t: "Less puffiness, a more sculpted face",          d: "Lymphatic facial",                 rx: { lymph: 4 },      ev: ["lymph"] },
-
-  { id: "glow",    area: "Skin", t: "Brighter, glowing skin with smaller pores",     d: "Microneedling, peel and light therapy", rx: { mn: 6, red: 6, peel: 1 }, ev: ["mn", "hydro", "red"] },
-  { id: "tone",    area: "Skin", t: "Fewer dark spots, more even tone",              d: "VI Peel and microneedling",        rx: { peel: 3, mn: 3 }, ev: ["peel", "spf"] },
-  { id: "firm",    area: "Skin", t: "Firmer, tighter skin",                          d: "Radiofrequency facial",            rx: { rf: 6 },         ev: ["rf"] },
-  { id: "scars",   area: "Skin", t: "Smoother acne scars",                           d: "Microneedling series",             rx: { mn: 6 },         ev: ["scars"] },
-  { id: "acne",    area: "Skin", t: "Fewer adult breakouts",                         d: "Prescription acne care",           rx: { acnerx: 1, visit: 1 }, ev: ["spiro"] },
-  { id: "spots",   area: "Skin", t: "A mole or spot checked or removed",             d: "Skin check with a medical provider", rx: { spot: 1, visit: 1 }, ev: ["skincheck"] },
-  { id: "home",    area: "Skin", t: "A simple skincare routine that works",          d: "Vivid skincare kit and daily SPF", rx: { kit: 1 },        ev: ["spf"] },
-  { id: "event",   area: "Skin", t: "Look my best for an upcoming event",            d: "Pre-event face prep",              rx: { mn: 2, tox: 1, peel: 1, lymph: 1, rf: 1 }, ev: ["mn", "daxxify"] },
-
-  { id: "weight",  area: "Body and weight", t: "Lose weight with medical support",   d: "Semaglutide or tirzepatide",       rx: { glp: 12 },       ev: ["sema", "tirz"] },
-  { id: "appetite",area: "Body and weight", t: "Better appetite control, fewer cravings", d: "Microdosed GLP-1",            rx: { micro: 1, visit: 1 }, ev: ["appetite"] },
-  { id: "pocket",  area: "Body and weight", t: "Shrink a stubborn pocket",           d: "Body cavitation (belly, flanks, arms, thighs)", rx: { cav: 6 }, ev: ["cav"] },
-  { id: "bodyskin",area: "Body and weight", t: "Tighter skin after weight loss",     d: "RF tightening and microneedling",  rx: { rf: 6, mn: 3 },  ev: ["rf"] },
-
-  { id: "energy",  area: "Energy and wellness", t: "More energy, less brain fog",    d: "NAD+ and B12 injections",          rx: { nad: 1, visit: 1 },  ev: ["nadb12"] },
-  { id: "sleep",   area: "Energy and wellness", t: "Deeper, better sleep",           d: "Sermorelin peptide therapy",       rx: { serm: 1, visit: 1 }, ev: ["ghrh"] },
-  { id: "lowt",    area: "Energy and wellness", t: "More drive, strength and stamina", d: "Low testosterone care",          rx: { trt: 1, visit: 1 },  ev: ["ttrials"] },
-  { id: "migraine",area: "Energy and wellness", t: "Fewer migraines",                d: "Medical Botox every 12 weeks",     rx: { mig: 1, visit: 1 },  ev: ["preempt"] },
-  { id: "hair",    area: "Energy and wellness", t: "Thicker hair, less shedding",    d: "Finasteride, minoxidil and custom blends", rx: { hairrx: 1, visit: 1 }, ev: ["finast"] },
-
-  { id: "brows",   area: "Brows, lashes, lips", t: "Fuller, shaped brows",           d: "Brow lamination, wax and tint",    rx: { brow: 4 },       ev: [] },
-  { id: "lashes",  area: "Brows, lashes, lips", t: "Lifted, longer-looking lashes",  d: "Lash lift",                        rx: { lash: 4 },       ev: [] },
-  { id: "lipcolor",area: "Brows, lashes, lips", t: "Lasting lip color",              d: "Lip blush",                        rx: { lipb: 1 },       ev: [] }
+  { id: "lines",   area: "Face & Skin", t: "Less visible wrinkles", d: "Botox or Daxxify",                rx: { tox: 3 },        ev: ["daxxify", "botox"] },
+  { id: "glow",    area: "Face & Skin", t: "Improved face glow", d: "Microneedling, peel and light therapy", rx: { mn: 6, red: 6, peel: 1 }, ev: ["mn", "hydro", "red"] },
+  { id: "tone",    area: "Face & Skin", t: "More even skin tone", d: "VI Peel and microneedling",        rx: { peel: 3, mn: 3 }, ev: ["peel", "spf"] },
+  { id: "scars",   area: "Face & Skin", t: "Smoother skin texture", d: "Microneedling series",             rx: { mn: 6 },         ev: ["scars"] },
+  { id: "firm",    area: "Face & Skin", t: "Firmer, tighter skin", d: "Radiofrequency facial",            rx: { rf: 6 },         ev: ["rf"] },
+  { id: "jaw",     area: "Face & Skin", t: "Defined jawline", d: "Masseter Botox and RF tightening", rx: { tox: 2, rf: 6 }, ev: ["masseter", "rf"] },
+  { id: "cheeks",  area: "Face & Skin", t: "Lifted cheeks", d: "Cheek filler",                     rx: { filler: 2 },     ev: ["cheek"] },
+  { id: "lips",    area: "Face & Skin", t: "Fuller lips", d: "Lip filler",                       rx: { filler: 1 },     ev: ["lip"] },
+  { id: "puffy",   area: "Face & Skin", t: "Less facial puffiness", d: "Lymphatic facial",                 rx: { lymph: 4 },      ev: ["lymph"] },
+  { id: "acne",    area: "Face & Skin", t: "Clearer skin", d: "Prescription acne care",           rx: { acnerx: 1, visit: 1 }, ev: ["spiro"] },
+  { id: "event",   area: "Face & Skin", t: "Event-ready skin", d: "Pre-event face prep",              rx: { mn: 2, tox: 1, peel: 1, lymph: 1, rf: 1 }, ev: ["mn", "daxxify"] },
+  { id: "home",    area: "Face & Skin", t: "Simple skincare routine", d: "Vivid skincare kit and daily SPF", rx: { kit: 1 },        ev: ["spf"] },
+  { id: "weight",  area: "Body", t: "Medical weight loss", d: "Semaglutide or tirzepatide",       rx: { glp: 12 },       ev: ["sema", "tirz"] },
+  { id: "pocket",  area: "Body", t: "Improved body toning", d: "Body cavitation (belly, flanks, arms, thighs)", rx: { cav: 6 }, ev: ["cav"] },
+  { id: "bodyskin",area: "Body", t: "Tighter body skin", d: "RF tightening and microneedling",  rx: { rf: 6, mn: 3 },  ev: ["rf"] },
+  { id: "appetite",area: "Wellness", t: "Appetite control", d: "Microdosed GLP-1",            rx: { micro: 1, visit: 1 }, ev: ["appetite"] },
+  { id: "sleep",   area: "Wellness", t: "Improved sleep", d: "Sermorelin peptide therapy",       rx: { serm: 1, visit: 1 }, ev: ["ghrh"] },
+  { id: "energy",  area: "Wellness", t: "Improved energy", d: "NAD+ and B12 injections",          rx: { nad: 1, visit: 1 },  ev: ["nadb12"] },
+  { id: "lowt",    area: "Wellness", t: "More drive and stamina", d: "Low testosterone care",          rx: { trt: 1, visit: 1 },  ev: ["ttrials"] },
+  { id: "hair",    area: "Wellness", t: "Thicker hair", d: "Finasteride, minoxidil and custom blends", rx: { hairrx: 1, visit: 1 }, ev: ["finast"] },
+  { id: "migraine",area: "Wellness", t: "Fewer migraines", d: "Medical Botox every 12 weeks",     rx: { mig: 1, visit: 1 },  ev: ["preempt"] },
+  { id: "clench",  area: "Wellness", t: "Jaw tension relief", d: "Masseter Botox",                   rx: { jawbx: 1, visit: 1 }, ev: ["brux"] },
+  { id: "spots",   area: "Wellness", t: "Skin check", d: "Skin check with a medical provider", rx: { spot: 1, visit: 1 }, ev: ["skincheck"] },
+  { id: "brows",   area: "Brows, Lashes & Lips", t: "Shaped brows", d: "Brow lamination, wax and tint",    rx: { brow: 4 },       ev: [] },
+  { id: "lashes",  area: "Brows, Lashes & Lips", t: "Lifted lashes", d: "Lash lift",                        rx: { lash: 4 },       ev: [] },
+  { id: "lipcolor",area: "Brows, Lashes & Lips", t: "Lasting lip color", d: "Lip blush",                        rx: { lipb: 1 },       ev: [] }
 ];
 
 /* Evidence cards. Every number is from the cited source. Reviewed by: medical director before go-live. */
@@ -864,7 +867,7 @@ function recommend() {              // build the starting plan from goals + safe
   if (state.when === "event" && plan.tox > 1 && !state.goals.includes("lines") && !state.goals.includes("jaw")) plan.tox = 1;
   for (const id in plan) if (svcStatus(id).st === "block") delete plan[id];
   /* A face, skin or body plan runs as monthly care: top the core treatments up to one a month, which is what the membership delivers. */
-  if (state.goals.some(g => ["Face", "Skin", "Body and weight"].includes(goal(g).area))) {
+  if (state.goals.some(g => ["Face & Skin", "Body"].includes(goal(g).area))) {
     const fill = CORE_FILL.filter(id => svcStatus(id).st !== "block");
     let n = Object.keys(plan).filter(id => SERVICES[id].member).reduce((t, id) => t + plan[id], 0);
     for (; fill.length && n < MEMBERSHIP.visitsPerYear; n++) {      // always add the one the plan has least of, so all four cycle (each about every 3 to 4 months)
@@ -987,21 +990,13 @@ function vStart() {
     </div></div>`;
 }
 
-function vGoals() {
-  const area = AREAS[ui.area], count = a => state.goals.filter(g => goal(g).area === a).length;
-  const tabs = AREAS.map((a, i) => `<button class="area ${i === ui.area ? "on" : ""}" data-act="area" data-v="${i}">${a}${count(a) ? `<i>${count(a)}</i>` : ""}</button>`).join("");
-  const rows = GOALS.filter(g => g.area === area).map(g => { const on = state.goals.includes(g.id), top = !!state.top[g.id];
-    return `<div class="opp ${on ? "on" : ""} ${top ? "top" : ""}">
-      <button class="pick" data-act="goal" data-id="${g.id}" aria-pressed="${on}"><span class="tick">✓</span><span><b>${g.t}</b></span></button></div>`; }).join("");
-  const next = ui.area < AREAS.length - 1 ? `<button class="btn ghost small" data-act="area" data-v="${ui.area + 1}">Next: ${AREAS[ui.area + 1]} →</button>` : "";
-  const mine = state.goals.length ? `<div class="sect">Your list</div><div class="mine">${state.goals.map((g, i) => `<button class="pill" data-act="goal" data-id="${g}" aria-label="Remove ${goal(g).t}"><i>${i + 1}</i>${goal(g).t}<span>×</span></button>`).join("")}</div>` : "";
+function vGoals() {                 // every outcome on one screen, as tappable chips grouped by area
+  const group = area => `<div class="gsect">${area}</div><div class="gchips">${GOALS.filter(g => g.area === area).map(g => { const on = state.goals.includes(g.id);
+    return `<button class="gchip ${on ? "on" : ""}" data-act="goal" data-id="${g.id}" aria-pressed="${on}">${g.t}</button>`; }).join("")}</div>`;
   return `<div class="eyebrow">Step 2 · Opportunities</div>
     <h1 class="title opptitle">Opportunities for Health and Wellness Optimization</h1>
-    <p class="lede">${first() ? esc(first()) + ", tap" : "Tap"} anything you would like to look or feel better.</p>
-    <div class="areas" role="tablist">${tabs}</div>
-    <div class="opps">${rows}</div>
-    <div style="margin-top:14px">${next}</div>
-    ${mine}`;
+    <p class="lede">${first() ? esc(first()) + ", tap" : "Tap"} everything you would like to improve.</p>
+    ${AREAS.map(group).join("")}`;
 }
 
 function vHealth() {
