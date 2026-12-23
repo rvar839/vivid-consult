@@ -339,7 +339,7 @@ input::placeholder{color:var(--muted);opacity:.55}
 .area{min-height:40px;padding:0 14px;font-size:10.5px}
 .opps{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;border-top:0}
 .opp{padding:0;gap:0}
-.opp .pick{padding:6px 6px;min-height:48px;gap:12px}
+.opp .pick{padding:6px 6px;min-height:44px;gap:12px}
 .opp .pick>span:last-child{min-width:0}
 .opp .tick{width:20px;height:20px;font-size:12px}
 .opp b{font-size:15.5px;line-height:1.25;letter-spacing:-.01em}
@@ -973,7 +973,7 @@ function vGoals() {
   const tabs = AREAS.map((a, i) => `<button class="area ${i === ui.area ? "on" : ""}" data-act="area" data-v="${i}">${a}${count(a) ? `<i>${count(a)}</i>` : ""}</button>`).join("");
   const rows = GOALS.filter(g => g.area === area).map(g => { const on = state.goals.includes(g.id), top = !!state.top[g.id];
     return `<div class="opp ${on ? "on" : ""} ${top ? "top" : ""}">
-      <button class="pick" data-act="goal" data-id="${g.id}" aria-pressed="${on}"><span class="tick">✓</span><span><b>${g.t}</b><small>How we help: ${g.d}</small></span></button>
+      <button class="pick" data-act="goal" data-id="${g.id}" aria-pressed="${on}"><span class="tick">✓</span><span><b>${g.t}</b></span></button>
       ${on ? `<button class="star" data-act="top" data-id="${g.id}" aria-pressed="${top}" aria-label="${top ? "Top priority, tap to remove" : "Make top priority"}">${top ? "★" : "☆"}</button>` : ""}</div>`; }).join("");
   const next = ui.area < AREAS.length - 1 ? `<button class="btn ghost small" data-act="area" data-v="${ui.area + 1}">Next: ${AREAS[ui.area + 1]} →</button>` : "";
   const mine = state.goals.length ? `<div class="sect">Your list</div><div class="mine">${state.goals.map((g, i) => `<button class="pill ${state.top[g] ? "top" : ""}" data-act="goal" data-id="${g}" aria-label="Remove ${goal(g).t}"><i>${state.top[g] ? "★" : i + 1}</i>${goal(g).t}<span>×</span></button>`).join("")}</div>` : "";
