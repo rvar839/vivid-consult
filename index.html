@@ -632,7 +632,7 @@ const ORDER = ["tox","filler","mn","hmn","peel","rf","lymph","hydro","red","cav"
 /* Membership: one core treatment a month, rotating RF, microneedling, HydroDiamond and cavitation (the services marked member: true). */
 const MEMBERSHIP = { name: "Vivid Glow", bodyName: "Vivid Glow + Body", monthly: 249, visitsPerYear: 12,
   perks: ["One core treatment every month: RF, microneedling, HydroDiamond or cavitation", "40% off Botox and Daxxify", "15% off filler", "10% off skincare"] };
-const CORE_FILL = ["hydro", "mn", "rf"];       // monthly care added to a face, skin or body plan until the year has 12 core visits
+const CORE_FILL = ["rf", "cav", "mn", "hydro"]; // the monthly cycle, in order; added to a face, skin or body plan until the year has 12 core visits
 
 const PACKAGES = [
   { id: "mn8",   name: "Microneedling × 8",        items: { mn: 8 },                                   price: 1900 },
@@ -848,7 +848,8 @@ function recommend() {              // build the starting plan from goals + safe
   if (state.goals.some(g => ["Face", "Skin", "Body and weight"].includes(goal(g).area))) {
     const fill = CORE_FILL.filter(id => svcStatus(id).st !== "block");
     let n = Object.keys(plan).filter(id => SERVICES[id].member).reduce((t, id) => t + plan[id], 0);
-    for (let i = 0; fill.length && n < MEMBERSHIP.visitsPerYear; i++, n++) { const id = fill[i % fill.length]; plan[id] = (plan[id] || 0) + 1; }
+    for (; fill.length && n < MEMBERSHIP.visitsPerYear; n++) {      // always add the one the plan has least of, so all four cycle (each about every 3 to 4 months)
+      const id = fill.reduce((a, b) => (plan[b] || 0) < (plan[a] || 0) ? b : a); plan[id] = (plan[id] || 0) + 1; }
   }
   return plan;
 }
@@ -922,7 +923,7 @@ function priceAll() {
 
 /* ===================== schedule ===================== */
 function coreMonths() {             // month for each core visit when the year's core visits fit one a month; otherwise null
-  const ids = planIds().filter(id => SERVICES[id].member), total = ids.reduce((t, id) => t + state.plan[id], 0);
+  const ids = CORE_FILL.filter(id => state.plan[id] > 0), total = ids.reduce((t, id) => t + state.plan[id], 0);
   if (!total || total > 12) return null;
   const left = {}, m = {}, seq = []; ids.forEach(id => { left[id] = state.plan[id]; m[id] = new Array(12).fill(0); });
   while (seq.length < total) for (const id of ids) if (left[id] > 0) { left[id]--; seq.push(id); }
@@ -1031,7 +1032,7 @@ function vPlan() {
       <td><div class="stepper mini"><button data-act="qty" data-id="${id}" data-d="-1" aria-label="Fewer ${SERVICES[id].short}">−</button><output class="num">${state.plan[id]}</output><button data-act="qty" data-id="${id}" data-d="1" aria-label="More ${SERVICES[id].short}">+</button></div></td></tr>`).join("");
   return `<div class="eyebrow">Step 5 · Your plan</div>
     <h1 class="title">${first() ? esc(first()) + "'s" : "Your"} 12-month plan</h1>
-    <p class="lede">One treatment a month to build and hold results, plus the injectables and extras for your goals.</p>
+    <p class="lede">A core treatment every month, cycling RF, cavitation, microneedling and HydroDiamond, plus the injectables and extras for your goals.</p>
     <div class="sect">Month by month</div>
     <div class="card cal">${cal ? `<table><thead><tr><th>Month</th>${mo.map(m => `<th>${m}</th>`).join("")}<th></th></tr></thead><tbody>${cal}</tbody></table>` : '<p class="note" style="margin:6px 0">No treatments yet. Add one below.</p>'}</div>
     ${held.length ? `<p class="note" style="margin-top:10px">On hold until a medical provider signs off: ${held.map(id => SERVICES[id].short).join(", ")}.</p>` : ""}
