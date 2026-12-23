@@ -515,6 +515,14 @@ main{padding-top:20px;padding-bottom:28px}
 .alt .row .amt{min-width:150px}
 @media (max-width:820px){.mem{grid-template-columns:1fr} .memside{border-right:0;border-bottom:1px solid var(--line)}}
 @media (max-width:560px){.alt .row{grid-template-columns:1fr auto} .alt .row .amt{grid-column:auto;display:block;text-align:right;min-width:0} .alt .row .btn{grid-column:1/-1}}
+/* plan calendar */
+.cal table{table-layout:fixed;min-width:620px}
+.cal th:first-child,.cal td:first-child{width:150px} .cal td:first-child{font-size:14px}
+.cal th:last-child,.cal td:last-child{width:112px;text-align:right}
+.cal td{padding:5px 2px}
+.stepper.mini{display:inline-flex}
+.stepper.mini button{width:34px;height:34px;font-size:18px}
+.stepper.mini output{min-width:28px;font-size:14px}
 /* research: one compact table, grouped by goal */
 .evtable{border-top:1px solid var(--ink)}
 .evrow{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,250px);column-gap:20px;padding:8px 4px;border-bottom:1px solid var(--line);align-items:start}
@@ -640,7 +648,7 @@ const AREAS = ["Face", "Skin", "Body and weight", "Energy and wellness", "Brows,
 const GOALS = [
   { id: "lines",   area: "Face", t: "Smoother forehead, frown lines and crow's feet", d: "Botox or Daxxify",                rx: { tox: 3 },        ev: ["daxxify", "botox"] },
   { id: "jaw",     area: "Face", t: "A slimmer, more defined jawline",               d: "Masseter Botox and RF tightening", rx: { tox: 2, rf: 6 }, ev: ["masseter", "rf"] },
-  { id: "clench",  area: "Face", t: "Less jaw clenching, grinding or jaw pain",      d: "Masseter Botox",                   rx: { jawbx: 1, visit: 1 }, ev: ["medvisit"] },
+  { id: "clench",  area: "Face", t: "Less jaw clenching, grinding or jaw pain",      d: "Masseter Botox",                   rx: { jawbx: 1, visit: 1 }, ev: ["brux"] },
   { id: "lips",    area: "Face", t: "Fuller or more defined lips",                   d: "Lip filler",                       rx: { filler: 1 },     ev: ["lip"] },
   { id: "cheeks",  area: "Face", t: "Lifted cheeks, less tired-looking",             d: "Cheek filler",                     rx: { filler: 2 },     ev: ["cheek"] },
   { id: "puffy",   area: "Face", t: "Less puffiness, a more sculpted face",          d: "Lymphatic facial",                 rx: { lymph: 4 },      ev: ["lymph"] },
@@ -649,21 +657,21 @@ const GOALS = [
   { id: "tone",    area: "Skin", t: "Fewer dark spots, more even tone",              d: "VI Peel and microneedling",        rx: { peel: 3, mn: 3 }, ev: ["peel", "spf"] },
   { id: "firm",    area: "Skin", t: "Firmer, tighter skin",                          d: "Radiofrequency facial",            rx: { rf: 6 },         ev: ["rf"] },
   { id: "scars",   area: "Skin", t: "Smoother acne scars",                           d: "Microneedling series",             rx: { mn: 6 },         ev: ["scars"] },
-  { id: "acne",    area: "Skin", t: "Fewer adult breakouts",                         d: "Prescription acne care",           rx: { acnerx: 1, visit: 1 }, ev: ["medvisit"] },
-  { id: "spots",   area: "Skin", t: "A mole or spot checked or removed",             d: "Skin check with a medical provider", rx: { spot: 1, visit: 1 }, ev: ["medvisit"] },
+  { id: "acne",    area: "Skin", t: "Fewer adult breakouts",                         d: "Prescription acne care",           rx: { acnerx: 1, visit: 1 }, ev: ["spiro"] },
+  { id: "spots",   area: "Skin", t: "A mole or spot checked or removed",             d: "Skin check with a medical provider", rx: { spot: 1, visit: 1 }, ev: ["skincheck"] },
   { id: "home",    area: "Skin", t: "A simple skincare routine that works",          d: "Vivid skincare kit and daily SPF", rx: { kit: 1 },        ev: ["spf"] },
   { id: "event",   area: "Skin", t: "Look my best for an upcoming event",            d: "Pre-event face prep",              rx: { mn: 2, tox: 1, peel: 1, lymph: 1, rf: 1 }, ev: ["mn", "daxxify"] },
 
   { id: "weight",  area: "Body and weight", t: "Lose weight with medical support",   d: "Semaglutide or tirzepatide",       rx: { glp: 12 },       ev: ["sema", "tirz"] },
-  { id: "appetite",area: "Body and weight", t: "Better appetite control, fewer cravings", d: "Microdosed GLP-1",            rx: { micro: 1, visit: 1 }, ev: ["medvisit"] },
+  { id: "appetite",area: "Body and weight", t: "Better appetite control, fewer cravings", d: "Microdosed GLP-1",            rx: { micro: 1, visit: 1 }, ev: ["appetite"] },
   { id: "pocket",  area: "Body and weight", t: "Shrink a stubborn pocket",           d: "Body cavitation (belly, flanks, arms, thighs)", rx: { cav: 6 }, ev: ["cav"] },
   { id: "bodyskin",area: "Body and weight", t: "Tighter skin after weight loss",     d: "RF tightening and microneedling",  rx: { rf: 6, mn: 3 },  ev: ["rf"] },
 
-  { id: "energy",  area: "Energy and wellness", t: "More energy, less brain fog",    d: "NAD+ and B12 injections",          rx: { nad: 1, visit: 1 },  ev: ["medvisit"] },
-  { id: "sleep",   area: "Energy and wellness", t: "Deeper, better sleep",           d: "Sermorelin peptide therapy",       rx: { serm: 1, visit: 1 }, ev: ["medvisit"] },
-  { id: "lowt",    area: "Energy and wellness", t: "More drive, strength and stamina", d: "Low testosterone care",          rx: { trt: 1, visit: 1 },  ev: ["medvisit"] },
-  { id: "migraine",area: "Energy and wellness", t: "Fewer migraines",                d: "Medical Botox every 12 weeks",     rx: { mig: 1, visit: 1 },  ev: ["medvisit"] },
-  { id: "hair",    area: "Energy and wellness", t: "Thicker hair, less shedding",    d: "Finasteride, minoxidil and custom blends", rx: { hairrx: 1, visit: 1 }, ev: ["medvisit"] },
+  { id: "energy",  area: "Energy and wellness", t: "More energy, less brain fog",    d: "NAD+ and B12 injections",          rx: { nad: 1, visit: 1 },  ev: ["nadb12"] },
+  { id: "sleep",   area: "Energy and wellness", t: "Deeper, better sleep",           d: "Sermorelin peptide therapy",       rx: { serm: 1, visit: 1 }, ev: ["ghrh"] },
+  { id: "lowt",    area: "Energy and wellness", t: "More drive, strength and stamina", d: "Low testosterone care",          rx: { trt: 1, visit: 1 },  ev: ["ttrials"] },
+  { id: "migraine",area: "Energy and wellness", t: "Fewer migraines",                d: "Medical Botox every 12 weeks",     rx: { mig: 1, visit: 1 },  ev: ["preempt"] },
+  { id: "hair",    area: "Energy and wellness", t: "Thicker hair, less shedding",    d: "Finasteride, minoxidil and custom blends", rx: { hairrx: 1, visit: 1 }, ev: ["finast"] },
 
   { id: "brows",   area: "Brows, lashes, lips", t: "Fuller, shaped brows",           d: "Brow lamination, wax and tint",    rx: { brow: 4 },       ev: [] },
   { id: "lashes",  area: "Brows, lashes, lips", t: "Lifted, longer-looking lashes",  d: "Lash lift",                        rx: { lash: 4 },       ev: [] },
@@ -672,9 +680,34 @@ const GOALS = [
 
 /* Evidence cards. Every number is from the cited source. Reviewed by: medical director before go-live. */
 const EVIDENCE = {
-  medvisit: { use: "Medical visit", stat: "1 visit", what: "with a medical provider sets your treatment and dose",
-    more: "Your provider reviews your history, any labs, and the research and options for each therapy with you. Medication and procedure costs are quoted at that visit.",
-    grade: "Provider-guided", src: [] },
+  /* Health and wellness therapies. Added Dec 23 2026 from the cited sources; medical director to review wording and grades. */
+  preempt: { use: "Medical Botox for chronic migraine", stat: "8.4 days", what: "fewer headache days a month by week 24, against 6.6 with placebo",
+    more: "Two phase 3 trials (PREEMPT) pooled, 1,384 adults with chronic migraine, treated every 12 weeks.",
+    grade: "Strong", src: [["Dodick et al., Headache 2010 (PREEMPT pooled analysis)", "https://pubmed.ncbi.nlm.nih.gov/20487038/"]] },
+  ttrials: { use: "Testosterone therapy", stat: "790 men", what: "with low testosterone: a year of treatment improved sexual activity, desire and erectile function against placebo",
+    more: "NIH Testosterone Trials in men 65 and older with levels under 275 ng/dL. The benefit for sexual function was moderate; effects on walking and vitality were smaller.",
+    grade: "Moderate", src: [["Snyder et al., N Engl J Med 2016 (Testosterone Trials)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5209754"]] },
+  finast: { use: "Finasteride", stat: "66%", what: "showed improved hair growth on photographs at 2 years, against 7% with placebo",
+    more: "Phase 3 trials of 1 mg daily in men with crown hair loss. Hair counts rose by 107 hairs at 1 year and 138 at 2 years against placebo in a 1-inch test area.",
+    grade: "Strong", src: [["Kaufman et al., J Am Acad Dermatol 1998", "https://pubmed.ncbi.nlm.nih.gov/9777765/"], ["Finasteride phase 3 review, Drugs 1999", "https://pubmed.ncbi.nlm.nih.gov/9951956/"]] },
+  spiro: { use: "Spironolactone", stat: "82%", what: "of women reported their acne improved at 24 weeks, against 63% with placebo",
+    more: "SAFA trial: 410 adult women, 100 mg a day. The gap was small at 12 weeks (72% against 68%) and clear by 24, so results build over months.",
+    grade: "Strong", src: [["Santer et al., BMJ 2023 (SAFA trial)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10543374"]] },
+  brux: { use: "Masseter Botox", stat: "6 of 13", what: "were much or very much improved 4 to 8 weeks after treatment, against 0 of 9 with placebo",
+    more: "Placebo-controlled pilot trial in sleep-lab confirmed teeth grinding, with injections to the masseter and temporalis. Pain scores also favored treatment. The authors call for a larger trial.",
+    grade: "Limited", src: [["Ondo et al., Neurology 2018 (American Academy of Neurology summary)", "https://www.aan.com/PressRoom/Home/PressRelease/1613"]] },
+  appetite: { use: "GLP-1 (semaglutide)", stat: "35%", what: "less food eaten at a free-choice lunch, with less hunger and fewer cravings, against placebo",
+    more: "72 adults over 20 weeks at the full 2.4 mg weekly dose. Microdosing uses smaller doses that have not been tested in published trials, so expect a smaller effect.",
+    grade: "Limited for microdosing", src: [["Friedrichsen et al., Diabetes Obes Metab 2021", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7898914"]] },
+  ghrh: { use: "Sermorelin (GHRH analog)", stat: "23 men", what: "had more deep and REM sleep after a bedtime dose of growth hormone-releasing hormone than after placebo",
+    more: "Small sleep-lab studies in 12 young and 11 older healthy men; the effect showed mostly in the second half of the night. Evidence for long-term use is limited.",
+    grade: "Limited", src: [["Psychoneuroendocrinology 1999 (GHRH and sleep in young and older men)", "https://pubmed.ncbi.nlm.nih.gov/10451909/"], ["Neuroendocrinology 1992 (GHRH and sleep EEG)", "https://pubmed.ncbi.nlm.nih.gov/1361964/"]] },
+  nadb12: { use: "NAD+ and B12", stat: "Early data", what: "NAD+ boosters raise NAD+ levels and are well tolerated; a clear effect on everyday fatigue is not yet proven",
+    more: "Trials so far tested oral NAD+ precursors, not injections, and found no significant change in perceived fatigue. B12 helps most when levels are low; reviews find no consistent fatigue benefit when levels are normal.",
+    grade: "Limited", src: [["NAD+ precursors and fatigue, Front Nutr 2026 (network meta-analysis)", "https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2026.1890335/full"], ["Vitamin B12 supplementation review, Nutrients 2026", "https://www.mdpi.com/2072-6643/18/10/1597"]] },
+  skincheck: { use: "Skin check", stat: ">99%", what: "5-year survival when melanoma is found while it is still localized to the skin",
+    more: "Survival falls to 76% once it reaches nearby lymph nodes and 36% once it has spread further, so a changing mole or spot is worth checking early. People diagnosed 2015 to 2021.",
+    grade: "Registry data", src: [["American Cancer Society, melanoma survival rates by stage", "https://www.cancer.org/cancer/types/melanoma-skin-cancer/detection-diagnosis-staging/survival-rates-for-melanoma-skin-cancer-by-stage.html"]] },
   daxxify: { use: "Daxxify", stat: "74%", what: "saw frown lines improve by 2 grades or more at week 4",
     more: "Two placebo-controlled trials of 609 adults. Lines stayed at none or mild for a median of 24 weeks, about six months.",
     grade: "Strong", src: [["Carruthers et al., Plast Reconstr Surg 2020 (SAKURA 1 and 2)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC6940025"]] },
@@ -740,7 +773,7 @@ const FLAGS = [
   { id: "deep",    t: "Deeper skin tone or melasma",             caution: ["peel", "mn"], tip: "pigment prep before peels" }
 ];
 
-const EV_SVC = { daxxify: "tox", botox: "tox", masseter: "tox", rf: "rf", mn: "mn", scars: "mn", peel: "peel", red: "red", cav: "cav", sema: "glp", tirz: "glp", lip: "filler", cheek: "filler", lymph: "lymph" };
+const EV_SVC = { daxxify: "tox", botox: "tox", masseter: "tox", rf: "rf", mn: "mn", scars: "mn", peel: "peel", red: "red", cav: "cav", sema: "glp", tirz: "glp", lip: "filler", cheek: "filler", lymph: "lymph", brux: "jawbx", spiro: "acnerx", skincheck: "spot", appetite: "micro", nadb12: "nad", ghrh: "serm", ttrials: "trt", preempt: "mig", finast: "hairrx" };
 function evidenceCards() {          // [goalId, evidenceKey] pairs, leaving out treatments that are on hold
   const seen = new Set(), cards = []; let held = 0;
   for (const gid of state.goals) for (const k of goal(gid).ev) {
@@ -991,30 +1024,18 @@ function vPlan() {
   ensurePlan();
   const ids = planIds();
   const held = ORDER.filter(id => svcStatus(id).st === "block" && state.goals.some(g => goal(g).rx[id]));
-  const row = id => { const s = SERVICES[id], n = state.plan[id], st = svcStatus(id), why = whyFor(id);
-    const memNote = s.memberOff ? " · member " + money(s.price * (1 - s.memberOff)) : "";
-    return `<div class="row"><div><div class="nm">${s.name} ${s.medical ? '<span class="tag">Medical exam first</span>' : ""} ${st.st === "caution" ? '<span class="tag warn">Plan around</span>' : ""}</div>
-      <div class="why">${why.length ? "For: " + why.slice(0, 2).join("; ").toLowerCase() + (why.length > 2 ? " and more" : "") : s.member ? "Monthly care to build and hold your results" : "Added by your provider"} · ${timing(id, n)}${st.st === "caution" ? " · " + esc(st.why.join("; ")) : ""}</div></div>
-      <div class="stepper"><button data-act="qty" data-id="${id}" data-d="-1" aria-label="Fewer ${s.short}">−</button><output class="num">${n}</output><button data-act="qty" data-id="${id}" data-d="1" aria-label="More ${s.short}">+</button></div>
-      <div class="amt num">${s.quote ? 'Quoted<small>at medical visit</small>' : money(n * s.price) + "<small>" + money(s.price) + " per " + s.unit + memNote + "</small>"}</div></div>`; };
-  const core = ids.filter(id => SERVICES[id].member), disc = ids.filter(id => SERVICES[id].memberOff), rest = ids.filter(id => !SERVICES[id].member && !SERVICES[id].memberOff);
-  const coreN = core.reduce((t, id) => t + state.plan[id], 0), inMem = Math.min(coreN, MEMBERSHIP.visitsPerYear);
-  const block = (label, note, list) => list.length ? `<div class="sect split"><span>${label}</span><span>${note}</span></div><div class="card rows">${list.map(row).join("")}</div>` : "";
-  const heldRows = held.map(id => `<div class="row held"><div><div class="nm">${SERVICES[id].name}</div><div class="why">On hold · ${esc(svcStatus(id).why.join("; "))} · needs medical provider sign-off</div></div><div></div><div></div></div>`).join("");
   const adds = ORDER.filter(id => !state.plan[id]).map(id => `<button class="add" data-act="qty" data-id="${id}" data-d="1" ${svcStatus(id).st === "block" ? "disabled" : ""}>+ ${SERVICES[id].short}</button>`).join("");
   const mo = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
-  const cal = ids.filter(id => id !== "kit" && !SERVICES[id].quote).map(id => `<tr><td>${SERVICES[id].short}</td>${schedule(id, state.plan[id]).map(c => `<td>${c ? `<span class="dot">${c > 1 ? c : ""}</span>` : '<span class="nodot"></span>'}</td>`).join("")}</tr>`).join("");
+  const months = id => id === "kit" || SERVICES[id].quote ? [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] : schedule(id, state.plan[id]);   // one-time items start in month 1
+  const cal = ids.map(id => `<tr><td>${SERVICES[id].short}</td>${months(id).map(c => `<td>${c ? `<span class="dot">${c > 1 ? c : ""}</span>` : '<span class="nodot"></span>'}</td>`).join("")}
+      <td><div class="stepper mini"><button data-act="qty" data-id="${id}" data-d="-1" aria-label="Fewer ${SERVICES[id].short}">−</button><output class="num">${state.plan[id]}</output><button data-act="qty" data-id="${id}" data-d="1" aria-label="More ${SERVICES[id].short}">+</button></div></td></tr>`).join("");
   return `<div class="eyebrow">Step 5 · Your plan</div>
     <h1 class="title">${first() ? esc(first()) + "'s" : "Your"} 12-month plan</h1>
-    <p class="lede">One treatment a month to build and hold results, plus the injectables and extras for your goals. Adjust anything; the total updates as you go.</p>
-    ${block("Monthly treatments", inMem + " of " + coreN + " included with " + MEMBERSHIP.name, core)}
-    ${block("Injectables and skincare", "Member pricing with " + MEMBERSHIP.name, disc)}
-    ${block(core.length || disc.length ? "Also in your plan" : "Your treatments", "", rest)}
-    ${!ids.length ? '<div class="card rows"><div class="row"><div class="why">No treatments yet. Add one below.</div></div></div>' : ""}
-    ${heldRows ? `<div class="card rows" style="margin-top:12px">${heldRows}</div>` : ""}
-    ${core.length || disc.length ? `<div class="hint"><b>${MEMBERSHIP.name}, ${money(MEMBERSHIP.monthly)} a month.</b> ${inMem ? "Covers " + inMem + " of the monthly treatments above" : "Adds a core treatment every month"}${disc.length ? ", and takes " + disc.map(id => Math.round(SERVICES[id].memberOff * 100) + "% off " + SERVICES[id].short).join(", ") : ""}. The next step shows both prices side by side.</div>` : ""}
-    <div class="sect">Add a treatment</div><div class="adds">${adds}</div>
-    ${cal ? `<div class="sect">Month by month</div><div class="card cal"><table><thead><tr><th>Month</th>${mo.map(m => `<th>${m}</th>`).join("")}</tr></thead><tbody>${cal}</tbody></table></div>` : ""}`;
+    <p class="lede">One treatment a month to build and hold results, plus the injectables and extras for your goals.</p>
+    <div class="sect">Month by month</div>
+    <div class="card cal">${cal ? `<table><thead><tr><th>Month</th>${mo.map(m => `<th>${m}</th>`).join("")}<th></th></tr></thead><tbody>${cal}</tbody></table>` : '<p class="note" style="margin:6px 0">No treatments yet. Add one below.</p>'}</div>
+    ${held.length ? `<p class="note" style="margin-top:10px">On hold until a medical provider signs off: ${held.map(id => SERVICES[id].short).join(", ")}.</p>` : ""}
+    <div class="sect">Add a treatment</div><div class="adds">${adds}</div>`;
 }
 
 function vOptions() {
@@ -1158,7 +1179,7 @@ function footSummary() {
   if (state.step === 2) return state.flags.length ? state.flags.length + " item" + (state.flags.length > 1 ? "s" : "") + " to plan around" : state.cleared ? "Nothing to plan around" : "Tap any that apply, or None of these";
   if (state.step === 3) return "Typical study results, not guarantees";
   ensurePlan(); const p = priceAll();
-  if (state.step === 4) return `Regular price <b class="num">${money(p.list)}</b> · 12 months`;
+  if (state.step === 4) { const n = planIds().reduce((t, id) => t + state.plan[id], 0); return n + " visit" + (n === 1 ? "" : "s") + " and treatments over 12 months"; }
   const { o } = chosen(); return `${optionName(p)} · <b class="num">${money(o.total)}</b> for the year`;
 }
 const NEXT = ["Begin", "Safety check", "See the research", "Build my plan", "See pricing", "Continue", "Start a new consult"];
