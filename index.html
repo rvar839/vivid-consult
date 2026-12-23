@@ -787,10 +787,11 @@ const FLAGS = [
 ];
 
 const EV_SVC = { daxxify: "tox", botox: "tox", masseter: "tox", rf: "rf", mn: "mn", scars: "mn", peel: "peel", red: "red", cav: "cav", sema: "glp", tirz: "glp", lip: "filler", cheek: "filler", lymph: "lymph", brux: "jawbx", spiro: "acnerx", skincheck: "spot", appetite: "micro", nadb12: "nad", ghrh: "serm", ttrials: "trt", preempt: "mig", finast: "hairrx" };
+const evShown = k => !/^(Limited|Provider-guided)/.test(EVIDENCE[k].grade);   // only well-supported evidence is shown to clients; limited or provider-guided entries stay out
 function evidenceCards() {          // [goalId, evidenceKey] pairs, leaving out treatments that are on hold
   const seen = new Set(), cards = []; let held = 0;
   for (const gid of state.goals) for (const k of goal(gid).ev) {
-    if (seen.has(k)) continue; seen.add(k);
+    if (seen.has(k) || !evShown(k)) continue; seen.add(k);
     if (EV_SVC[k] && svcStatus(EV_SVC[k]).st === "block") { held++; continue; }
     cards.push([gid, k]);
   }
@@ -1019,8 +1020,8 @@ function heldNote() {
 
 function vEvidence() {
   const gradeTag = g => g.startsWith("Strong") ? "good" : g === "Limited" ? "warn" : "";
-  const groups = state.goals.filter(gid => goal(gid).ev.length).map((gid, i) => {   // one block per goal, one row per treatment studied for it. Evidence only: the safety check does not hide anything here.
-    const rows = goal(gid).ev.map(k => { const e = EVIDENCE[k];
+  const groups = state.goals.filter(gid => goal(gid).ev.some(evShown)).map((gid, i) => {   // one block per goal, one row per treatment studied for it. Evidence only: the safety check does not hide anything here.
+    const rows = goal(gid).ev.filter(evShown).map(k => { const e = EVIDENCE[k];
       return `<div class="evrow"><div class="evm">${e.use}</div>
         <div class="evo"><b class="num">${e.stat}</b> ${e.what}<small>${e.more}</small></div>
         <div class="evs"><span class="tag ${gradeTag(e.grade)}">${e.grade}</span>${e.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join("")}</div></div>`; }).join("");
@@ -1317,7 +1318,7 @@ function drawPacket(doc, k, maxEv, opts) {   // one letter page; k scales the ty
   y = Math.max(ya, yb);
 
   // research: one row per outcome, with the treatments that help and where the evidence is published (no study figures here)
-  const all = state.goals.map(gid => [gid, goal(gid).ev.filter(key => !(EV_SVC[key] && svcStatus(EV_SVC[key]).st === "block"))]).filter(r => r[1].length), cards = all.slice(0, maxEv);
+  const all = state.goals.map(gid => [gid, goal(gid).ev.filter(key => evShown(key) && !(EV_SVC[key] && svcStatus(EV_SVC[key]).st === "block"))]).filter(r => r[1].length), cards = all.slice(0, maxEv);
   if (all.length) {
     section("What the research shows");
     const c1 = 180, c2 = 150, g = 12, c3 = CW - c1 - c2 - g * 2;
