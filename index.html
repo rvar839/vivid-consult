@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vivid Consult</title>
+<meta name="claude:search" content="A step-by-step consultation tool for a medical spa, used on an iPad or iPhone with the client watching. Staff pick goals, run a quick safety screen, show study-backed results, build a treatment plan, compare membership, package and single-visit pricing, then make a take-home PDF packet. Warm ivory and bronze look with large tap targets. Also called a consult flow, treatment planner or sales consult app.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vivid Consult">
+<meta name="theme-color" content="#F6F1EA">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F1EA; --surface:#FFFDF9; --sunk:#EFE7DC; --ink:#1E1B18; --muted:#6F665D; --line:#E2D7C9;
+  --accent:#8F6238; --accent-soft:#F0E2D0; --on-accent:#fff;
+  --good:#2F6B4F; --good-soft:#E1EFE7; --warn:#9A5B12; --warn-soft:#F8EAD3; --stop:#A33A2B; --stop-soft:#F7E0DB;
+  --r:18px; --shadow:0 1px 2px rgba(60,40,20,.06),0 8px 24px rgba(60,40,20,.06);
+  --display:"Fraunces",Georgia,serif; --body:"Figtree",-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#171411; --surface:#211D19; --sunk:#2A2520; --ink:#F3ECE3; --muted:#A99E92; --line:#3A332C;
+  --accent:#D2A574; --accent-soft:#3A2E22; --on-accent:#1E1B18;
+  --good:#7CC2A0; --good-soft:#1F3229; --warn:#E3B36B; --warn-soft:#3A2D17; --stop:#EE8E7F; --stop-soft:#3B211D;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+h1,h2,h3{font-family:var(--display);font-weight:500;letter-spacing:-.01em;margin:0}
+.num{font-variant-numeric:tabular-nums}
+
+/* shell */
+#app{display:flex;flex-direction:column;height:100dvh}
+.top{display:flex;align-items:center;gap:14px;padding:calc(10px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:var(--bg)}
+.brand{font-family:var(--display);font-size:19px;letter-spacing:.16em;font-weight:600;white-space:nowrap}
+.brand small{display:block;font-family:var(--body);font-size:10px;letter-spacing:.22em;color:var(--muted);font-weight:600;margin-top:-2px}
+.steps{flex:1;display:flex;justify-content:center;gap:6px;min-width:0}
+.step{display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:99px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.step i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;background:var(--sunk);color:var(--muted)}
+.step.done i{background:var(--accent-soft);color:var(--accent)}
+.step.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.step.on i{background:var(--accent);color:var(--on-accent)}
+.tools{display:flex;gap:6px}
+.tool{height:40px;padding:0 13px;border-radius:99px;font-size:13px;font-weight:600;color:var(--muted);border:1px solid var(--line);background:var(--surface)}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:26px max(18px,env(safe-area-inset-right)) 40px max(18px,env(safe-area-inset-left))}
+.wrap{max-width:1040px;margin:0 auto}
+.foot{display:flex;align-items:center;gap:14px;padding:12px max(18px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));border-top:1px solid var(--line);background:var(--surface)}
+.foot .sum{flex:1;min-width:0;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot .sum b{color:var(--ink);font-size:17px}
+.btn{min-height:52px;padding:0 26px;border-radius:99px;font-weight:700;font-size:16px;background:var(--accent);color:var(--on-accent);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.small{min-height:44px;padding:0 18px;font-size:14px}
+.btn[disabled]{opacity:.4;cursor:default}
+
+/* type */
+.eyebrow{font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-bottom:8px}
+.title{font-size:clamp(28px,4.4vw,42px);line-height:1.08;margin-bottom:8px}
+.lede{color:var(--muted);font-size:18px;max-width:60ch;margin:0 0 26px}
+.sect{font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--muted);margin:26px 0 12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.note{font-size:14px;color:var(--muted)}
+
+/* start */
+.start{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;min-height:calc(100dvh - 240px)}
+.start .title{font-size:clamp(34px,5.6vw,60px)}
+.form{padding:26px}
+.field{display:block;margin-bottom:16px}
+.field span{display:block;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.field input{width:100%;height:58px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);padding:0 16px;font-size:20px;outline:none}
+.field input:focus{border-color:var(--accent)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{height:52px;border-radius:14px;border:1.5px solid var(--line);font-weight:600;background:var(--bg)}
+.seg button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+
+/* tiles + chips */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.tile{position:relative;text-align:left;padding:18px 18px 16px;min-height:104px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--surface);transition:transform .12s,border-color .12s}
+.tile:active{transform:scale(.98)}
+.tile b{display:block;font-family:var(--display);font-weight:500;font-size:20px;line-height:1.15;margin-bottom:4px;padding-right:30px}
+.tile span{font-size:14px;color:var(--muted)}
+.tile.on{border-color:var(--accent);background:var(--accent-soft)}
+.tile .rank{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;display:none;place-items:center;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:14px}
+.tile.on .rank{display:grid}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:48px;padding:10px 18px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);font-weight:600;font-size:15px;text-align:left}
+.chip.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.chip.flag.on{border-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
+.chip.clear.on{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+
+/* evidence */
+.evgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ev{padding:22px;display:flex;flex-direction:column}
+.ev .for{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.ev .stat{font-family:var(--display);font-size:54px;line-height:1;margin:14px 0 8px;color:var(--accent)}
+.ev .what{font-size:18px;font-weight:600;line-height:1.3;margin-bottom:10px}
+.ev p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.ev .src{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.ev .src a{color:inherit;text-decoration:underline;text-underline-offset:2px;display:block;margin-top:3px}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--sunk);color:var(--muted)}
+.tag.good{background:var(--good-soft);color:var(--good)} .tag.warn{background:var(--warn-soft);color:var(--warn)} .tag.stop{background:var(--stop-soft);color:var(--stop)}
+.tag.gold{background:var(--accent);color:var(--on-accent)}
+
+/* plan */
+.rows{overflow:hidden}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .nm{font-weight:600;font-size:17px}
+.row .why{font-size:13.5px;color:var(--muted);margin-top:2px}
+.row .amt{text-align:right;min-width:92px;font-weight:600}
+.row .amt small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.row.held{background:var(--stop-soft)} .row.held .nm{color:var(--stop)}
+.stepper{display:flex;align-items:center;gap:2px;background:var(--sunk);border-radius:99px;padding:4px}
+.stepper button{width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:500;background:var(--surface);border:1px solid var(--line);line-height:1}
+.stepper output{min-width:38px;text-align:center;font-weight:700;font-size:18px}
+.adds{display:flex;flex-wrap:wrap;gap:8px}
+.add{min-height:44px;padding:8px 14px;border-radius:99px;border:1.5px dashed var(--line);font-size:14px;font-weight:600;color:var(--muted)}
+.add[disabled]{opacity:.45;text-decoration:line-through}
+.cal{padding:18px 20px;overflow-x:auto}
+.cal table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px}
+.cal th{font-weight:600;color:var(--muted);padding:4px 2px;text-align:center}
+.cal td{padding:5px 2px;text-align:center}
+.cal td:first-child,.cal th:first-child{text-align:left;white-space:nowrap;padding-right:12px;font-weight:600;color:var(--ink)}
+.dot{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:700}
+.nodot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--line)}
+
+/* options */
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:stretch}
+.opt{position:relative;text-align:left;padding:24px 22px;display:flex;flex-direction:column;border-width:1.5px}
+.opt.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),var(--shadow)}
+.opt .badge{position:absolute;top:-12px;left:20px}
+.opt h3{font-size:24px;margin-bottom:2px}
+.opt .sub{font-size:14px;color:var(--muted);min-height:40px}
+.opt .big{font-family:var(--display);font-size:44px;line-height:1;margin:16px 0 2px}
+.opt .per{font-size:14px;color:var(--muted)}
+.opt .save{margin:12px 0 4px;font-weight:700;color:var(--good)}
+.opt ul{list-style:none;padding:0;margin:14px 0 18px;font-size:14.5px}
+.opt li{padding:7px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.opt li span:last-child{white-space:nowrap;font-weight:600}
+.opt .pick{margin-top:auto}
+.hint{padding:14px 18px;border-radius:14px;background:var(--accent-soft);color:var(--ink);font-size:15px;margin-top:14px}
+
+/* close */
+.two{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:start}
+.pad{padding:22px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.kv:last-child{border-bottom:0}
+.kv b{white-space:nowrap}
+.due{font-family:var(--display);font-size:46px;line-height:1;margin:6px 0 4px}
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 0;font-size:15px;width:100%;text-align:left}
+.check i{flex:none;width:26px;height:26px;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;color:transparent;font-weight:700}
+.check.on i{background:var(--good);border-color:var(--good);color:#fff}
+.stack{display:grid;gap:10px}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-size:14.5px;font-weight:600;z-index:60;max-width:90vw;text-align:center}
+
+/* sheets */
+.veil{position:fixed;inset:0;background:rgba(20,15,10,.45);z-index:50;display:flex;justify-content:flex-end}
+.sheet{width:min(520px,100%);height:100%;background:var(--bg);overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 22px calc(30px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:28px;margin-bottom:6px}
+.sheet .x{float:right}
+.price{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.price input{height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);padding:0 10px;text-align:right;width:100%}
+.say{padding:14px 16px;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 12px 12px 0;margin:10px 0;font-size:15.5px}
+.logrow{padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+
+@media (max-width:820px){
+  .step span{display:none} .step{padding:4px} .steps{gap:2px}
+  .start{grid-template-columns:1fr;gap:22px;min-height:0}
+  .opts,.two{grid-template-columns:1fr}
+  .opt .sub{min-height:0} .opt.best{order:-1}
+  .brand small{display:none}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .tool span{display:none} .tool{padding:0 11px}
+  .brand{font-size:15px;letter-spacing:.12em} .top{gap:8px}
+  .steps{justify-content:flex-end} .step:not(.on){display:none} .step.on{background:none;box-shadow:none;padding:0} .step.on span{display:inline}
+  .row{grid-template-columns:1fr auto;row-gap:10px} .row .amt{grid-column:1/-1;text-align:left;display:flex;gap:8px;align-items:baseline}
+  .ev .stat{font-size:46px}
+  .btn{padding:0 20px}
+  .tiles{grid-template-columns:1fr 1fr} .tile{padding:14px;min-height:96px} .tile b{font-size:17px}
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">VIVIDCENTRE<small>CONSULT</small></div>
+    <nav class="steps" id="steps" aria-label="Consult steps"></nav>
+    <div class="tools">
+      <button class="tool" data-act="sheet" data-sheet="coach" aria-label="Coach notes">✦<span> Coach</span></button>
+      <button class="tool" data-act="sheet" data-sheet="menu" aria-label="More">☰</button>
+    </div>
+  </header>
+  <main id="main"><div class="wrap" id="view"></div></main>
+  <footer class="foot" id="foot"></footer>
+</div>
+<div id="layer"></div>
+
+<script>
+/* =====================================================================
+   CATALOG — edit prices here, or on the device under ☰ > Prices.
+   Sources: Service Menu (Dec 8 2026), Services & Pricing (GOLD),
+   VVC Packages and Memberships, VVC Vivid Body Recomp.
+   ===================================================================== */
+const CLINIC = { name: "VIVIDCENTRE", phone: "(402) 838-2424", address: "1802 N 169th Plaza, Omaha, NE 68118", pos: "Mangomint" };
+
+const SERVICES = {
+  mn:     { name: "Microneedling + Serum",            short: "Microneedling", price: 350, unit: "session", member: true,  intro: 199, gap: 1,    medical: false },
+  hmn:    { name: "Hydrinity Microneedling + Kit",    short: "Hydrinity MN",  price: 450, unit: "session", member: false, gap: 1,    medical: false },
+  peel:   { name: "VI Chemical Peel",                 short: "VI Peel",       price: 350, unit: "peel",    member: true,  intro: 199, gap: 1,    medical: false },
+  rf:     { name: "Radiofrequency (RF) Facial",       short: "RF Facial",     price: 350, unit: "session", member: true,  gap: 1,    medical: false },
+  cav:    { name: "Body Cavitation / Contouring",     short: "Cavitation",    price: 350, unit: "session", member: true,  intro: 199, gap: 0.25, medical: false },
+  lymph:  { name: "Lymphatic Facial",                 short: "Lymphatic",     price: 180, unit: "session", member: true,  gap: 1,    medical: false },
+  hydro:  { name: "HydroDiamond + Hydrinity",         short: "HydroDiamond",  price: 225, unit: "session", member: true,  gap: 1,    medical: false },
+  tox:    { name: "Neuromodulator (Botox 50u / Daxxify 100u)", short: "Botox / Daxxify", price: 600, unit: "treatment", member: false, memberOff: 0.40, gap: "even", medical: true },
+  filler: { name: "Filler",                           short: "Filler",        price: 700, unit: "syringe", member: false, gap: 0,    medical: true },
+  red:    { name: "Red Light Therapy (add-on)",       short: "Red light",     price: 20,  unit: "add-on",  member: false, gap: 1,    medical: false },
+  glp:    { name: "Weight-management medication",     short: "GLP-1 medication", price: 179, unit: "month", member: false, gap: 1,   medical: true, needsMembership: true },
+  kit:    { name: "Vivid Skincare Kit (5 products)",  short: "Skincare kit",  price: 442, unit: "kit",     member: false, memberOff: 0.10, gap: 0, medical: false, retail: true }
+};
+const ORDER = ["tox","filler","mn","hmn","peel","rf","lymph","hydro","red","cav","glp","kit"];
+
+const MEMBERSHIP = { name: "Vivid Glow", bodyName: "Vivid Glow + Body", monthly: 289, visitsPerYear: 12,
+  perks: ["One core treatment every month", "40% off Botox and Daxxify", "10% off skincare"] };
+
+const PACKAGES = [
+  { id: "mn8",   name: "Microneedling × 8",        items: { mn: 8 },                                   price: 1900 },
+  { id: "mn4",   name: "Microneedling × 4",        items: { mn: 4 },                                   price: 1200 },
+  { id: "mel",   name: "Melasma / Texture",        items: { peel: 3, mn: 3 },                          price: 1700 },
+  { id: "event", name: "Pre-Event Face Prep",      items: { mn: 2, tox: 1, peel: 1, lymph: 1, rf: 1 }, price: 1800 },
+  { id: "body",  name: "Body Sculpt",              items: { cav: 6 },                                  price: 1200 },
+  { id: "peel3", name: "VI Peel × 3",              items: { peel: 3 },                                 price: 900 }
+];
+
+/* Goals: what the client taps. rx = starting plan over 12 months. ev = evidence cards shown. */
+const GOALS = [
+  { id: "lines",   area: "Face",     t: "Soften lines",            d: "Forehead, frown lines, crow's feet",  rx: { tox: 3 },            ev: ["daxxify", "botox"] },
+  { id: "jaw",     area: "Face",     t: "Chiseled jawline",        d: "Slimmer lower face, sharper contour", rx: { tox: 2, rf: 6 },     ev: ["masseter", "rf"] },
+  { id: "lips",    area: "Face",     t: "Lip shape and fullness",  d: "Subtle definition to fuller",         rx: { filler: 1 },         ev: ["lip"] },
+  { id: "cheeks",  area: "Face",     t: "Cheek lift and contour",  d: "Flat or heavy midface",               rx: { filler: 2 },         ev: ["cheek"] },
+  { id: "glow",    area: "Skin",     t: "Glow and texture",        d: "Dullness, pores, fine texture",       rx: { mn: 6, red: 6, peel: 1 }, ev: ["mn", "red"] },
+  { id: "scars",   area: "Skin",     t: "Acne scars",              d: "Smoother surface over time",          rx: { mn: 6 },             ev: ["scars"] },
+  { id: "tone",    area: "Skin",     t: "Even skin tone",          d: "Dark spots, melasma, sun damage",     rx: { peel: 3, mn: 3 },    ev: ["peel", "spf"] },
+  { id: "firm",    area: "Skin",     t: "Firmer, tighter skin",    d: "Face, neck and chest",                rx: { rf: 6 },             ev: ["rf"] },
+  { id: "puffy",   area: "Skin",     t: "De-puff and refresh",     d: "Tired or puffy look",                 rx: { lymph: 4 },          ev: ["lymph"] },
+  { id: "event",   area: "Skin",     t: "Event-ready",             d: "Wedding, reunion, photos",            rx: { mn: 2, tox: 1, peel: 1, lymph: 1, rf: 1 }, ev: ["mn", "daxxify"] },
+  { id: "appetite",area: "Body",     t: "Appetite control and weight loss", d: "Medical weight management",  rx: { glp: 12 },           ev: ["sema", "tirz"] },
+  { id: "pocket",  area: "Body",     t: "Stubborn pocket",         d: "Belly, flanks, arms, thighs",         rx: { cav: 6 },            ev: ["cav"] },
+  { id: "bodyskin",area: "Body",     t: "Tighter skin after weight loss", d: "Face and body laxity",         rx: { rf: 6, mn: 3 },      ev: ["rf"] },
+  { id: "home",    area: "Everyday", t: "Protect results at home", d: "A simple daily routine",              rx: { kit: 1 },            ev: ["spf"] }
+];
+
+/* Evidence cards. Every number is from the cited source. Reviewed by: medical director before go-live. */
+const EVIDENCE = {
+  daxxify: { use: "Daxxify", stat: "74%", what: "saw frown lines improve by 2 grades or more at week 4",
+    more: "Two placebo-controlled trials of 609 adults. Lines stayed at none or mild for a median of 24 weeks, about six months.",
+    grade: "Strong", src: [["Carruthers et al., Plast Reconstr Surg 2020 (SAKURA 1 and 2)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC6940025"]] },
+  botox: { use: "Botox", stat: "80%", what: "had frown lines reduced to mild or none at day 30",
+    more: "Two pivotal placebo-controlled trials, 537 adults in total. Improvement over placebo was seen through the 120-day follow-up.",
+    grade: "Strong", src: [["Botox pivotal glabellar trials, review (PubMed 14507232)", "https://pubmed.ncbi.nlm.nih.gov/14507232/"]] },
+  masseter: { use: "Botox to the jaw muscle", stat: "4.2 mm", what: "average narrowing of the lower face at 3 months",
+    more: "Placebo-controlled trial of 145 adults. About 91% reached the target jawline grade at day 90, against 22% with placebo; roughly 36 to 48% still held a 2-grade improvement at 6 months. Jawline slimming is an off-label use and needs an injector's exam.",
+    grade: "Strong, off-label", src: [["Aesthetic Surgery Journal 2025, phase 2b trial", "https://pmc.ncbi.nlm.nih.gov/articles/PMC12548054/"]] },
+  rf: { use: "RF Facial series", stat: "25–50%", what: "improvement in laxity and wrinkles reported in small trials",
+    more: "Tightening builds gradually over a series. A systematic review of three monopolar RF trials found consistent improvement but rated the evidence as inconclusive because studies were small.",
+    grade: "Moderate", src: [["Systematic review, Health Sciences Journal 2019", "https://search.bvsalud.org/gim/resource/en/wpr-793258"], ["Austin et al., Lasers Surg Med 2022", "https://pubmed.ncbi.nlm.nih.gov/34923652/"]] },
+  mn: { use: "Microneedling series", stat: "6 sessions", what: "raised collagen and elastin building blocks in skin biopsies",
+    more: "Ten adults treated two weeks apart showed significant increases in collagen types I, III and VII. A 2025 review of 21 studies (723 patients) found high satisfaction and few side effects. These studies used deeper needling than a light glow pass.",
+    grade: "Moderate", src: [["El-Domyati et al., Int J Dermatol 2015", "https://pubmed.ncbi.nlm.nih.gov/26096653/"], ["Systematic review, Aesthetic Plast Surg 2025", "https://pubmed.ncbi.nlm.nih.gov/40542236/"]] },
+  scars: { use: "Microneedling for scars", stat: "41%", what: "average improvement in scar appearance, as rated by patients at 6 months",
+    more: "Randomized split-face trial with three sessions two weeks apart. Blinded raters scored the treated side significantly better than the untreated side. Deep scars may need a dermatology or plastics referral.",
+    grade: "Moderate", src: [["Alam et al., JAMA Dermatol 2014", "https://pubmed.ncbi.nlm.nih.gov/24919799/"]] },
+  peel: { use: "VI Peel series", stat: "3 peels", what: "a standard course for uneven pigment and texture",
+    more: "A 2024 systematic review found chemical peels safe and effective for melasma, with glycolic acid the best studied. No large trial is specific to the VI Peel, and pigment can return without daily sunscreen.",
+    grade: "Moderate", src: [["Chemical Peels for Melasma, Dermatol Surg 2024", "https://pubmed.ncbi.nlm.nih.gov/38530985/"]] },
+  red: { use: "Red light therapy", stat: "30 sessions", what: "improved skin roughness and collagen density against no treatment",
+    more: "Randomized controlled trial of 136 volunteers treated twice a week. We add it after microneedling to support recovery.",
+    grade: "Moderate", src: [["Wunsch and Matuschka, Photomed Laser Surg 2014", "https://pubmed.ncbi.nlm.nih.gov/24286286/"]] },
+  cav: { use: "Cavitation series", stat: "3.95 cm", what: "average circumference reduction after 3 monthly sessions",
+    more: "Thirty patients, no change in diet or exercise. That study used a focused-ultrasound device that differs from ours, so expect gradual, modest contour change. This is body contouring, not weight loss.",
+    grade: "Limited", src: [["Moreno-Moraga et al., Lasers Surg Med 2007", "https://pubmed.ncbi.nlm.nih.gov/17457840/"]] },
+  sema: { use: "Semaglutide", stat: "14.9%", what: "average body weight lost at 68 weeks on semaglutide 2.4 mg",
+    more: "Against 2.4% with placebo, in 1,961 adults who all received lifestyle support (STEP 1).",
+    grade: "Strong", src: [["Wilding et al., N Engl J Med 2021", "https://pubmed.ncbi.nlm.nih.gov/33567185/"]] },
+  tirz: { use: "Tirzepatide", stat: "15–21%", what: "average body weight lost at 72 weeks, depending on dose",
+    more: "Against 3.1% with placebo, in 2,539 adults; 85 to 91% lost at least 5% (SURMOUNT-1). Trials used FDA-approved products at full dose. Your result depends on dose, tolerance, protein and strength training.",
+    grade: "Strong", src: [["Jastreboff et al., N Engl J Med 2022 (ACC summary)", "https://www.acc.org/Latest-in-Cardiology/Clinical-Trials/2022/08/04/15/32/SURMOUNT-1"]] },
+  lip: { use: "Hyaluronic acid lip filler", stat: "86%", what: "had fuller lips at 1 month, and 65% still did at 1 year",
+    more: "Multicenter study of one hyaluronic acid lip filler. A meta-analysis found results last at least 6 months. Duration varies by product and by person, and filler is reversible.",
+    grade: "Strong", src: [["VYC-15L lip study (PubMed 29506034)", "https://pubmed.ncbi.nlm.nih.gov/29506034/"], ["Meta-analysis, Front Surg 2021", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8377277/"]] },
+  cheek: { use: "Structural cheek filler", stat: "1–2 syringes", what: "placed on bone to restore midface support",
+    more: "Your injector plans product and amount after examining your face in motion. Results and duration depend on the product chosen; your provider will show you the label data for it.",
+    grade: "Provider-guided", src: [] },
+  lymph: { use: "Lymphatic facial", stat: "Same day", what: "visible de-puffing that is temporary",
+    more: "There are no large controlled trials of facial lymphatic therapy. We use it for short-term contour and before events, not for lasting change.",
+    grade: "Limited", src: [] },
+  spf: { use: "Daily sunscreen", stat: "24%", what: "less visible skin aging over 4.5 years with daily use",
+    more: "Randomized trial of 903 adults under 55. It is the highest-return product in any routine and protects every in-office result.",
+    grade: "Strong", src: [["Hughes et al., Ann Intern Med 2013 (ACP summary)", "https://www.acponline.org/acp-newsroom/daily-sunscreen-use-slows-skin-aging-even-in-middle-age"]] }
+};
+
+/* Quick safety screen. Answers are held in memory only and are never saved. */
+const FLAGS = [
+  { id: "preg",    t: "Pregnant, trying, or breastfeeding",      block: ["tox", "filler", "peel", "rf", "cav", "glp"], caution: ["mn", "hmn"] },
+  { id: "device",  t: "Pacemaker or implanted device",           block: ["rf", "cav"] },
+  { id: "cancer",  t: "Cancer, active or in treatment",          block: ["rf", "cav", "red"], caution: ["glp"] },
+  { id: "accut",   t: "Isotretinoin (Accutane) in last 6 months",block: ["mn", "hmn", "peel"] },
+  { id: "neuro",   t: "Neuromuscular condition",                 block: ["tox"] },
+  { id: "mtc",     t: "Thyroid cancer (medullary) or MEN2, self or family", block: ["glp"] },
+  { id: "panc",    t: "Pancreatitis or gallbladder disease",     caution: ["glp"] },
+  { id: "hsv",     t: "Cold sores",                              caution: ["mn", "hmn", "peel", "filler"], tip: "antiviral before treatment" },
+  { id: "keloid",  t: "Keloid or raised scars",                  caution: ["mn", "hmn"] },
+  { id: "acne",    t: "Active breakout or skin infection",       caution: ["mn", "hmn", "lymph"] },
+  { id: "thin",    t: "Blood thinners or easy bruising",         caution: ["filler", "tox"] },
+  { id: "fish",    t: "Fish or seafood allergy",                 caution: ["mn", "hmn"], tip: "serum choice" },
+  { id: "photo",   t: "Light-sensitizing medication",            caution: ["red", "peel"] },
+  { id: "deep",    t: "Deeper skin tone or melasma",             caution: ["peel", "mn"], tip: "pigment prep before peels" }
+];
+
+const EV_SVC = { daxxify: "tox", botox: "tox", masseter: "tox", rf: "rf", mn: "mn", scars: "mn", peel: "peel", red: "red", cav: "cav", sema: "glp", tirz: "glp", lip: "filler", cheek: "filler", lymph: "lymph" };
+function evidenceCards() {          // [goalId, evidenceKey] pairs, leaving out treatments that are on hold
+  const seen = new Set(), cards = []; let held = 0;
+  for (const gid of state.goals) for (const k of goal(gid).ev) {
+    if (seen.has(k)) continue; seen.add(k);
+    if (EV_SVC[k] && svcStatus(EV_SVC[k]).st === "block") { held++; continue; }
+    cards.push([gid, k]);
+  }
+  return { cards, held };
+}
+
+const AFTERCARE = {
+  tox:    ["Results start in 2 to 5 days and peak at 1 to 2 weeks.", "Do not rub or massage the treated area the first day.", "Expect softening, not erasing; results refine over 2 to 3 visits."],
+  filler: ["Swelling for 24 to 72 hours is normal; the first-day look is not the final shape.", "Avoid heavy exercise, heat, alcohol and firm massage early on.", "Call us right away for severe pain, pale or dusky skin, or any vision change."],
+  mn:     ["No makeup for 24 hours; no sweating or heat for 24 to 48 hours.", "Gentle cleanser, moisturizer and daily SPF.", "Pause retinoids and exfoliants for 3 to 5 days. Mild redness lasts 12 to 48 hours."],
+  peel:   ["Strict sun avoidance and daily SPF while you peel.", "Do not pick or pull flaking skin.", "No repeat peel within 4 weeks."],
+  rf:     ["Drink extra water.", "Avoid sun, sauna and intense exercise for 24 hours.", "Tightening continues to build after each session."],
+  cav:    ["Hydrate well for 24 to 48 hours and take a light walk the same day.", "Avoid alcohol, heavy fatty meals and sauna for 24 hours.", "We track progress with photos and measurements."],
+  lymph:  ["Hydrate and keep salt low the day of treatment.", "Results are best the same day, ideal before an event."],
+  glp:    ["Prioritize protein and strength training twice a week to protect muscle.", "Nausea and constipation are common early; tell us before any dose change.", "Seek prompt care for severe stomach pain or if you cannot keep fluids down."],
+  kit:    ["Barrier first. SPF every morning. Retinol slowly and consistently."]
+};
+AFTERCARE.hmn = AFTERCARE.mn;
+
+const STEPS = ["Start", "Goals", "Health", "Evidence", "Plan", "Options", "Close"];
+
+/* ===================== state ===================== */
+let state = { step: 0, client: { name: "", phone: "", type: "new" }, provider: "", goals: [], when: "", flags: [], cleared: false,
+              plan: {}, planFor: "", option: "", next: "", checks: {}, status: "", sheet: "" };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+(function loadPrices() {
+  const p = store.get("vivid.prices.v1", {});
+  for (const id in p.services || {}) if (SERVICES[id]) SERVICES[id].price = p.services[id];
+  for (const pk of PACKAGES) if (p.packages && p.packages[pk.id] != null) pk.price = p.packages[pk.id];
+  if (p.monthly) MEMBERSHIP.monthly = p.monthly;
+  state.provider = store.get("vivid.provider", "");
+})();
+
+/* ===================== helpers ===================== */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = n => "$" + Math.round(n).toLocaleString("en-US");
+const first = () => (state.client.name.trim().split(/\s+/)[0] || "");
+const goal = id => GOALS.find(g => g.id === id);
+function fmtPhone(v) { const d = v.replace(/\D/g, "").slice(0, 10); if (d.length < 4) return d; if (d.length < 7) return "(" + d.slice(0, 3) + ") " + d.slice(3); return "(" + d.slice(0, 3) + ") " + d.slice(3, 6) + "-" + d.slice(6); }
+
+function svcStatus(id) {            // "block" | "caution" | ""
+  let st = "", why = [];
+  for (const f of FLAGS) if (state.flags.includes(f.id)) {
+    if ((f.block || []).includes(id)) { st = "block"; why.push(f.t); }
+    else if ((f.caution || []).includes(id)) { if (st !== "block") st = "caution"; why.push(f.t + (f.tip ? " (" + f.tip + ")" : "")); }
+  }
+  return { st, why };
+}
+
+function recommend() {              // build the starting plan from goals + safety screen
+  const plan = {};
+  for (const gid of state.goals) {
+    const rx = goal(gid).rx;
+    for (const id in rx) {
+      const additive = id === "tox" || id === "filler";
+      plan[id] = additive ? (plan[id] || 0) + rx[id] : Math.max(plan[id] || 0, rx[id]);
+    }
+  }
+  if (state.when === "event" && plan.tox > 1 && !state.goals.includes("lines") && !state.goals.includes("jaw")) plan.tox = 1;
+  for (const id in plan) if (svcStatus(id).st === "block") delete plan[id];
+  return plan;
+}
+function ensurePlan() {
+  const key = state.goals.join(",") + "|" + state.flags.join(",") + "|" + state.when;
+  if (state.planFor !== key) { state.plan = recommend(); state.planFor = key; state.option = ""; }
+}
+function whyFor(id) { return state.goals.filter(g => goal(g).rx[id]).map(g => goal(g).t); }
+const planIds = () => ORDER.filter(id => state.plan[id] > 0);
+
+/* ===================== pricing ===================== */
+function listTotal(counts) { let t = 0; for (const id in counts) t += counts[id] * SERVICES[id].price; return t; }
+
+function pricePayg() {
+  const lines = planIds().map(id => ({ label: SERVICES[id].short + " × " + state.plan[id], amt: state.plan[id] * SERVICES[id].price }));
+  let total = listTotal(state.plan), intro = null;
+  if (state.client.type === "new") {
+    const id = planIds().find(i => SERVICES[i].intro);
+    if (id) { const off = SERVICES[id].price - SERVICES[id].intro; total -= off; intro = { id, off }; lines.push({ label: "New-client intro, first " + SERVICES[id].short, amt: -off }); }
+  }
+  return { key: "payg", total, lines, intro, today: null };
+}
+
+function pricePackage() {
+  const rem = Object.assign({}, state.plan), used = [];
+  const saving = p => listTotal(p.items) - p.price;
+  const fits = p => Object.keys(p.items).every(id => (rem[id] || 0) >= p.items[id]);
+  const sorted = PACKAGES.slice().sort((a, b) => saving(b) - saving(a));
+  let again = true;
+  while (again) {
+    again = false;
+    for (const p of sorted) if (saving(p) > 0 && fits(p)) { for (const id in p.items) rem[id] -= p.items[id]; used.push(p); again = true; break; }
+  }
+  const lines = used.map(p => ({ label: p.name, amt: p.price }));
+  let rest = 0;
+  for (const id of ORDER) if (rem[id] > 0) { const a = rem[id] * SERVICES[id].price; rest += a; lines.push({ label: SERVICES[id].short + " × " + rem[id], amt: a }); }
+  const prepaid = used.reduce((s, p) => s + p.price, 0);
+  return { key: "package", total: prepaid + rest, lines, used, today: prepaid, rest };
+}
+
+function priceMember() {
+  const fee = MEMBERSHIP.monthly * 12, lines = [{ label: "Membership, 12 months", amt: fee }];
+  const pool = [];
+  for (const id of planIds()) if (SERVICES[id].member) for (let i = 0; i < state.plan[id]; i++) pool.push(id);
+  pool.sort((a, b) => SERVICES[b].price - SERVICES[a].price);
+  const covered = pool.slice(0, MEMBERSHIP.visitsPerYear), over = pool.slice(MEMBERSHIP.visitsPerYear);
+  const cov = {}; covered.forEach(id => cov[id] = (cov[id] || 0) + 1);
+  const ovr = {}; over.forEach(id => ovr[id] = (ovr[id] || 0) + 1);
+  let extras = 0;
+  for (const id in cov) lines.push({ label: SERVICES[id].short + " × " + cov[id], amt: 0, incl: true });
+  for (const id of planIds()) {
+    const s = SERVICES[id]; let n = s.member ? (ovr[id] || 0) : state.plan[id]; if (!n) continue;
+    const unit = s.memberOff ? s.price * (1 - s.memberOff) : s.price, a = n * unit; extras += a;
+    lines.push({ label: s.short + " × " + n + (s.memberOff ? " (" + Math.round(s.memberOff * 100) + "% off)" : ""), amt: a });
+  }
+  return { key: "membership", total: fee + extras, lines, used: covered.length, left: MEMBERSHIP.visitsPerYear - covered.length, today: MEMBERSHIP.monthly, fee, extras };
+}
+
+function priceAll() {
+  const payg = pricePayg(), pkg = pricePackage(), mem = priceMember();
+  const list = listTotal(state.plan);
+  const needsMem = !!state.plan.glp;
+  let best;
+  if (needsMem) best = "membership";
+  else { best = [mem, pkg, payg].reduce((a, b) => (b.total < a.total ? b : a)).key; if (best === "package" && !pkg.used.length) best = "payg"; }
+  return { payg, pkg, mem, list, best, needsMem };
+}
+
+/* ===================== schedule ===================== */
+function schedule(id, n) {
+  const m = new Array(12).fill(0), gap = SERVICES[id].gap;
+  for (let i = 0; i < n; i++) { const k = gap === "even" ? Math.floor(i * 12 / n) : Math.min(11, Math.floor(i * gap)); m[k]++; }
+  return m;
+}
+function timing(id, n) {
+  const g = SERVICES[id].gap;
+  if (id === "glp") return "Monthly, with a provider check-in";
+  if (id === "kit") return "Start now, daily at home";
+  if (id === "filler") return n > 1 ? "Staged by your injector" : "One visit";
+  if (g === "even") return n > 1 ? "About every " + Math.round(12 / n) + " months" : "One visit";
+  if (g < 1) return "About weekly";
+  return n > 1 ? "About every 4 weeks" : "One visit";
+}
+
+/* ===================== views ===================== */
+function vStart() {
+  const c = state.client;
+  return `<div class="start">
+    <div><div class="eyebrow">New consultation</div>
+      <h1 class="title">Let's build a plan around what you want to see.</h1>
+      <p class="lede">About ten minutes. We'll pick your goals, look at what the research says, and map out the visits and the cost together.</p></div>
+    <div class="card form">
+      <label class="field"><span>CLIENT NAME</span><input id="f-name" autocomplete="off" autocapitalize="words" placeholder="First and last name" value="${esc(c.name)}"></label>
+      <label class="field"><span>MOBILE NUMBER</span><input id="f-phone" inputmode="tel" autocomplete="off" placeholder="(402) 555-0100" value="${esc(c.phone)}"></label>
+      <div class="field"><span>VISITING AS</span><div class="seg">
+        <button data-act="type" data-v="new" class="${c.type === "new" ? "on" : ""}">New client</button>
+        <button data-act="type" data-v="existing" class="${c.type === "existing" ? "on" : ""}">Existing client</button></div></div>
+      <label class="field" style="margin-bottom:0"><span>YOUR PROVIDER TODAY</span><input id="f-prov" autocomplete="off" autocapitalize="words" placeholder="Provider name" value="${esc(state.provider)}"></label>
+    </div></div>`;
+}
+
+function vGoals() {
+  const areas = [...new Set(GOALS.map(g => g.area))];
+  const whens = [["event", "I have an event within 8 weeks"], ["soon", "Results in the next 3 months"], ["long", "Steady improvement this year"]];
+  return `<div class="eyebrow">Step 2 · Goals</div>
+    <h1 class="title">${first() ? esc(first()) + ", what" : "What"} would you love to change?</h1>
+    <p class="lede">Tap everything that matters. The order you tap sets the priority.</p>
+    ${areas.map(a => `<div class="sect">${a}</div><div class="tiles">${GOALS.filter(g => g.area === a).map(g => {
+      const i = state.goals.indexOf(g.id);
+      return `<button class="tile ${i > -1 ? "on" : ""}" data-act="goal" data-id="${g.id}" aria-pressed="${i > -1}"><b>${g.t}</b><span>${g.d}</span><i class="rank">${i + 1}</i></button>`;
+    }).join("")}</div>`).join("")}
+    <div class="sect">Timing</div>
+    <div class="chips">${whens.map(w => `<button class="chip ${state.when === w[0] ? "on" : ""}" data-act="when" data-v="${w[0]}">${w[1]}</button>`).join("")}</div>`;
+}
+
+function vHealth() {
+  return `<div class="eyebrow">Step 3 · Quick safety check</div>
+    <h1 class="title">Anything here apply to you?</h1>
+    <p class="lede">This keeps the plan safe. It is not saved in this app; your full history goes in your chart before any treatment.</p>
+    <div class="chips">${FLAGS.map(f => `<button class="chip flag ${state.flags.includes(f.id) ? "on" : ""}" data-act="flag" data-id="${f.id}" aria-pressed="${state.flags.includes(f.id)}">${f.t}</button>`).join("")}
+      <button class="chip clear ${state.cleared && !state.flags.length ? "on" : ""}" data-act="clear">None of these</button></div>
+    ${heldNote()}`;
+}
+function heldNote() {
+  const want = {}; state.goals.forEach(g => Object.keys(goal(g).rx).forEach(id => want[id] = 1));
+  const held = Object.keys(want).filter(id => svcStatus(id).st === "block");
+  const care = Object.keys(want).filter(id => svcStatus(id).st === "caution");
+  if (!held.length && !care.length) return "";
+  return `<div class="sect">What this changes</div><div class="card pad stack">
+    ${held.map(id => `<div><span class="tag stop">On hold</span> <b>${SERVICES[id].short}</b> <span class="note">· ${esc(svcStatus(id).why.join("; "))}. Left out of the plan until a medical provider clears it.</span></div>`).join("")}
+    ${care.map(id => `<div><span class="tag warn">Plan around</span> <b>${SERVICES[id].short}</b> <span class="note">· ${esc(svcStatus(id).why.join("; "))}</span></div>`).join("")}</div>`;
+}
+
+function vEvidence() {
+  const { cards, held } = evidenceCards();
+  const gradeTag = g => g.startsWith("Strong") ? "good" : g === "Limited" ? "warn" : "";
+  return `<div class="eyebrow">Step 4 · What the research shows</div>
+    <h1 class="title">Real numbers for your goals.</h1>
+    <p class="lede">These are typical results from published studies. Yours will vary, and nothing here is a guarantee.</p>
+    <div class="evgrid">${cards.map(([gid, k]) => { const e = EVIDENCE[k]; return `<article class="card ev">
+      <div class="for">${goal(gid).t} · ${e.use}</div>
+      <div class="stat num">${e.stat}</div><div class="what">${e.what}</div><p>${e.more}</p>
+      <div class="src"><span class="tag ${gradeTag(e.grade)}">Evidence: ${e.grade}</span>${e.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join("")}</div></article>`; }).join("")}</div>
+    ${held ? `<div class="hint">Research for some treatments is not shown because they are on hold after the safety check. A medical provider can review them with you.</div>` : ""}
+    ${!cards.length && !held ? '<p class="note">Pick a goal to see the research for it.</p>' : ""}`;
+}
+
+function vPlan() {
+  ensurePlan();
+  const ids = planIds();
+  const held = ORDER.filter(id => svcStatus(id).st === "block" && state.goals.some(g => goal(g).rx[id]));
+  const rows = ids.map(id => { const s = SERVICES[id], n = state.plan[id], st = svcStatus(id), why = whyFor(id);
+    return `<div class="row"><div><div class="nm">${s.name} ${s.medical ? '<span class="tag">Medical exam first</span>' : ""} ${st.st === "caution" ? '<span class="tag warn">Plan around</span>' : ""}</div>
+      <div class="why">${why.length ? "For " + why.join(", ").toLowerCase() : "Added by your provider"} · ${timing(id, n)}${st.st === "caution" ? " · " + esc(st.why.join("; ")) : ""}</div></div>
+      <div class="stepper"><button data-act="qty" data-id="${id}" data-d="-1" aria-label="Fewer ${s.short}">−</button><output class="num">${n}</output><button data-act="qty" data-id="${id}" data-d="1" aria-label="More ${s.short}">+</button></div>
+      <div class="amt num">${money(n * s.price)}<small>${money(s.price)} per ${s.unit}</small></div></div>`; }).join("");
+  const heldRows = held.map(id => `<div class="row held"><div><div class="nm">${SERVICES[id].name}</div><div class="why">On hold · ${esc(svcStatus(id).why.join("; "))} · needs medical provider sign-off</div></div><div></div><div></div></div>`).join("");
+  const adds = ORDER.filter(id => !state.plan[id]).map(id => `<button class="add" data-act="qty" data-id="${id}" data-d="1" ${svcStatus(id).st === "block" ? "disabled" : ""}>+ ${SERVICES[id].short}</button>`).join("");
+  const mo = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
+  const cal = ids.filter(id => id !== "kit").map(id => `<tr><td>${SERVICES[id].short}</td>${schedule(id, state.plan[id]).map(c => `<td>${c ? `<span class="dot">${c > 1 ? c : ""}</span>` : '<span class="nodot"></span>'}</td>`).join("")}</tr>`).join("");
+  return `<div class="eyebrow">Step 5 · Your plan</div>
+    <h1 class="title">${first() ? esc(first()) + "'s" : "Your"} 12-month plan</h1>
+    <p class="lede">Built from your goals and the research. Adjust anything; the total updates as you go.</p>
+    <div class="card rows">${rows || '<div class="row"><div class="why">No treatments yet. Add one below.</div></div>'}${heldRows}</div>
+    <div class="sect">Add a treatment</div><div class="adds">${adds}</div>
+    ${cal ? `<div class="sect">Month by month</div><div class="card cal"><table><thead><tr><th>Month</th>${mo.map(m => `<th>${m}</th>`).join("")}</tr></thead><tbody>${cal}</tbody></table></div>` : ""}`;
+}
+
+function vOptions() {
+  ensurePlan();
+  const p = priceAll(); if (!state.option) state.option = p.best;
+  const memName = p.needsMem ? MEMBERSHIP.bodyName : MEMBERSHIP.name;
+  const li = l => `<li><span>${l.label}</span><span class="num">${l.incl ? "Included" : (l.amt < 0 ? "−" + money(-l.amt) : money(l.amt))}</span></li>`;
+  const save = t => p.list - t > 0 ? `<div class="save num">Saves ${money(p.list - t)} against regular pricing</div>` : `<div class="save" style="color:var(--muted);font-weight:500">No saving on this plan</div>`;
+  const card = (key, title, sub, o, big, per) => `<div class="card opt ${state.option === key ? "on" : ""} ${p.best === key ? "best" : ""}">
+      ${p.best === key ? '<span class="tag gold badge">Best fit for this plan</span>' : ""}
+      <h3>${title}</h3><div class="sub">${sub}</div>
+      <div class="big num">${big}</div><div class="per num">${per}</div>
+      ${save(o.total)}<ul>${o.lines.map(li).join("")}</ul>
+      <button class="btn ${state.option === key ? "" : "ghost"} pick" data-act="option" data-v="${key}">${state.option === key ? "Selected" : "Choose this"}</button></div>`;
+  let hint = "";
+  if (p.mem.left > 0 && !p.needsMem) hint = `<div class="hint"><b>${p.mem.left} member visit${p.mem.left > 1 ? "s" : ""} still open.</b> Membership includes ${MEMBERSHIP.visitsPerYear} treatments a year and this plan uses ${p.mem.used}. Maintenance visits such as a lymphatic or RF facial can fill the rest at no extra cost.</div>`;
+  if (p.needsMem) hint = `<div class="hint"><b>Medical weight management runs through ${MEMBERSHIP.bodyName}.</b> The membership covers coaching, monthly biometrics and aesthetic credits. Medication is always quoted as its own line and varies with product and dose.</div>`;
+  return `<div class="eyebrow">Step 6 · Ways to do this</div>
+    <h1 class="title">Same plan, three ways to pay.</h1>
+    <p class="lede">Regular price for everything in the plan is <b class="num">${money(p.list)}</b> over 12 months.</p>
+    <div class="opts">
+      ${card("membership", memName, MEMBERSHIP.perks.join(" · "), p.mem, money(MEMBERSHIP.monthly) + '<span style="font-size:20px"> /mo</span>', p.mem.extras ? "plus " + money(p.mem.extras) + " in extras · " + money(p.mem.total) + " for the year" : money(p.mem.total) + " for the year")}
+      ${card("package", "Package upfront", p.pkg.used.length ? "Prepay " + p.pkg.used.map(u => u.name).join(" + ") + " at a lower per-session price" : "No current package matches this plan", p.pkg, money(p.pkg.total), p.pkg.used.length ? money(p.pkg.today) + " today" + (p.pkg.rest ? " · " + money(p.pkg.rest) + " as you go" : "") : "paid as you go")}
+      ${card("payg", "Pay as you go", "Each visit at regular price, no commitment", p.payg, money(p.payg.total), "paid visit by visit")}
+    </div>${hint}
+    <p class="note" style="margin-top:14px">Monthly payment plans are available through Cherry. Financing changes when you pay, not the price.</p>`;
+}
+
+function chosen() { const p = priceAll(); return { p, o: state.option === "membership" ? p.mem : state.option === "package" ? p.pkg : p.payg }; }
+function optionName(p) { return state.option === "membership" ? (p.needsMem ? MEMBERSHIP.bodyName : MEMBERSHIP.name) + " membership" : state.option === "package" ? "Package upfront" : "Pay as you go"; }
+
+function vClose() {
+  ensurePlan();
+  const { p, o } = chosen(); if (!state.option) state.option = p.best;
+  const firstId = planIds().find(id => id !== "kit" && id !== "red") || planIds()[0];
+  const due = state.option === "membership" ? MEMBERSHIP.monthly : state.option === "package" ? o.today : (firstId ? SERVICES[firstId].price - (o.intro && o.intro.id === firstId ? o.intro.off : 0) : 0);
+  const dueNote = state.option === "membership" ? "First month today, then " + money(MEMBERSHIP.monthly) + " each month. Extras are billed when used." : state.option === "package" ? "Package paid today. Anything outside the package is paid at the visit." : "First visit only. Each later visit is paid on the day.";
+  const tasks = [["rung", "Sale rung up in " + CLINIC.pos], ["terms", "Written terms and cancellation policy reviewed"], ["booked", "Next visit booked"], ["chart", "Intake and consent sent for the chart"], ["packet", "Packet handed over"]];
+  return `<div class="eyebrow">Step 7 · Let's get you started</div>
+    <h1 class="title">${first() ? esc(first()) + ", here's" : "Here's"} your plan.</h1>
+    <p class="lede">${state.goals.slice(0, 3).map(g => goal(g).t).join(", ") || "Your goals"}, mapped over 12 months.</p>
+    <div class="two">
+      <div class="card pad">
+        <div class="eyebrow">${optionName(p)}</div>
+        <div class="due num">${money(due)}</div><div class="note">due today · ${dueNote}</div>
+        <div style="margin-top:16px">${o.lines.map(l => `<div class="kv"><span>${l.label}</span><b class="num">${l.incl ? "Included" : (l.amt < 0 ? "−" + money(-l.amt) : money(l.amt))}</b></div>`).join("")}
+          <div class="kv"><span><b>12-month total</b></span><b class="num">${money(o.total)}</b></div>
+          ${p.list - o.total > 0 ? `<div class="kv"><span style="color:var(--good)">Saved against regular pricing</span><b class="num" style="color:var(--good)">${money(p.list - o.total)}</b></div>` : ""}</div>
+        <div class="sect">First visit</div>
+        <label class="field" style="margin:0"><span>DATE OF NEXT VISIT</span><input id="f-next" type="date" value="${esc(state.next)}"></label>
+        <p class="note" style="margin:8px 0 0">${firstId ? "Starting with " + SERVICES[firstId].short + "." : ""}</p>
+      </div>
+      <div class="stack">
+        <div class="card pad"><div class="eyebrow">Take-home packet</div>
+          <p class="note" style="margin:0 0 14px">Goals, plan, the research we looked at, pricing, aftercare and next steps, as a PDF you can AirDrop or text.</p>
+          <div class="stack"><button class="btn" data-act="pdf">Create packet PDF</button>
+          <button class="btn ghost" data-act="save" data-v="closed">Save as closed sale</button>
+          <button class="btn ghost" data-act="save" data-v="followup">Not today · save for follow-up</button></div>
+          ${state.status ? `<p class="note" style="margin:12px 0 0;color:var(--good)">Saved to this device as ${state.status === "closed" ? "a closed sale" : "a follow-up"}.</p>` : ""}</div>
+        <div class="card pad"><div class="eyebrow">Before they leave</div>
+          ${tasks.map(t => `<button class="check ${state.checks[t[0]] ? "on" : ""}" data-act="check" data-id="${t[0]}" aria-pressed="${!!state.checks[t[0]]}"><i>✓</i><span>${t[1]}</span></button>`).join("")}</div>
+      </div></div>`;
+}
+
+const VIEWS = [vStart, vGoals, vHealth, vEvidence, vPlan, vOptions, vClose];
+
+function canNext() {
+  if (state.step === 0) return state.client.name.trim().length > 1 && state.client.phone.replace(/\D/g, "").length === 10;
+  if (state.step === 1) return state.goals.length > 0;
+  if (state.step === 2) return state.flags.length > 0 || state.cleared;
+  if (state.step === 4) return planIds().length > 0;
+  return true;
+}
+function footSummary() {
+  if (state.step === 0) return "Name and mobile number to begin";
+  if (state.step === 1) return state.goals.length ? state.goals.length + " goal" + (state.goals.length > 1 ? "s" : "") + " selected" : "Pick at least one goal";
+  if (state.step === 2) return state.flags.length ? state.flags.length + " item" + (state.flags.length > 1 ? "s" : "") + " to plan around" : state.cleared ? "Nothing to plan around" : "Tap any that apply, or None of these";
+  if (state.step === 3) return "Typical study results, not guarantees";
+  ensurePlan(); const p = priceAll();
+  if (state.step === 4) return `Regular price <b class="num">${money(p.list)}</b> · 12 months`;
+  const { o } = chosen(); return `${optionName(p)} · <b class="num">${money(o.total)}</b> for the year`;
+}
+const NEXT = ["Begin", "Safety check", "See the research", "Build my plan", "See pricing", "Continue", "Start a new consult"];
+
+function render() {
+  $("#steps").innerHTML = STEPS.map((s, i) => `<button class="step ${i === state.step ? "on" : i < state.step ? "done" : ""}" data-act="go" data-v="${i}" ${i > state.step ? "disabled" : ""}><i>${i < state.step ? "✓" : i + 1}</i><span>${s}</span></button>`).join("");
+  $("#view").innerHTML = VIEWS[state.step]();
+  renderFoot(); renderSheet();
+}
+function renderFoot() {
+  $("#foot").innerHTML = `${state.step > 0 ? '<button class="btn ghost" data-act="back">Back</button>' : ""}<div class="sum">${footSummary()}</div><button class="btn" data-act="next" ${canNext() ? "" : "disabled"}>${NEXT[state.step]}</button>`;
+}
+
+/* ===================== sheets (staff only) ===================== */
+const COACH = [
+  ["Open warmly. One question: “What would make you walk out of here thrilled in three months?”", "Name and number only. Everything clinical goes in the chart, not here."],
+  ["Let them tap. Ask “which of these matters most?” so their first tap is the real priority.", "Diagnose before proposing: dry, dull, aging, pigment, acne, redness, volume or contour."],
+  ["Read each item aloud. An on-hold treatment is a reason to trust you, not a lost sale.", "Anything on hold goes to a medical provider before it is offered."],
+  ["Pick the two cards that match their top goals and read the big number, then the caveat.", "Say “typical in studies” every time. Never promise a result."],
+  ["“Based on your goals, this is the plan I recommend.” Then stop talking.", "Introduce membership here as the care plan, not at checkout. Consistency beats intensity."],
+  ["Regular price first, then the member or package option, then the saving.", "“Would you like to pay today, or look at monthly payments through Cherry?”", "If the plan uses fewer than 12 member visits, offer maintenance visits to fill them."],
+  ["Book the next visit before the packet. Specific date, specific treatment.", "Respect “not today”: save for follow-up, hand over the packet, set a call-back date.", "Checklist: would I recommend this to family? Does it match the evidence? All costs disclosed? Free to say no?"]
+];
+function renderSheet() {
+  const L = $("#layer"); if (!state.sheet) { L.innerHTML = ""; return; }
+  let body = "";
+  if (state.sheet === "coach") body = `<h2>Coach notes</h2><p class="note">Staff only. Close this before turning the screen back.</p><div class="sect">${STEPS[state.step]}</div>${COACH[state.step].map(t => `<div class="say">${t}</div>`).join("")}`;
+  if (state.sheet === "menu") body = `<h2>More</h2><div class="stack" style="margin-top:16px">
+      <button class="btn ghost" data-act="sheet" data-sheet="prices">Prices</button>
+      <button class="btn ghost" data-act="sheet" data-sheet="log">Consult log</button>
+      <button class="btn ghost" data-act="reset">Start a new consult</button></div>
+      <p class="note" style="margin-top:18px">Saved on this device: client name, mobile number, goals, plan and the option chosen. Health answers are never saved.</p>`;
+  if (state.sheet === "prices") body = `<h2>Prices</h2><p class="note">Changes are saved on this device only.</p>
+      <div class="sect">Membership</div><div class="price"><span>${MEMBERSHIP.name}, per month</span><input inputmode="numeric" data-price="monthly" value="${MEMBERSHIP.monthly}"></div>
+      <div class="sect">Services</div>${ORDER.map(id => `<div class="price"><span>${SERVICES[id].name}</span><input inputmode="numeric" data-price="s:${id}" value="${SERVICES[id].price}"></div>`).join("")}
+      <div class="sect">Packages</div>${PACKAGES.map(p => `<div class="price"><span>${p.name}</span><input inputmode="numeric" data-price="p:${p.id}" value="${p.price}"></div>`).join("")}`;
+  if (state.sheet === "log") { const log = store.get("vivid.log.v1", []);
+    body = `<h2>Consult log</h2><p class="note">${log.length} saved on this device.</p>
+      ${log.length ? '<button class="btn small ghost" data-act="copylog" style="margin:10px 0">Copy as spreadsheet rows</button>' : ""}
+      ${log.slice().reverse().map(r => `<div class="logrow"><b>${esc(r.name)}</b> · ${esc(r.phone)}<br><span class="note">${esc(r.date)} · ${esc(r.provider || "No provider")} · ${esc(r.option)} · ${money(r.total)} · ${r.status === "closed" ? "Closed" : "Follow-up"}<br>${esc(r.plan)}</span></div>`).join("")}`; }
+  L.innerHTML = `<div class="veil" data-act="unsheet"><aside class="sheet" role="dialog" aria-modal="true"><button class="btn small ghost x" data-act="unsheet">Close</button>${body}</aside></div>`;
+}
+
+function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
+
+/* ===================== save ===================== */
+function planText() { return planIds().map(id => SERVICES[id].short + " x" + state.plan[id]).join(", "); }
+function saveConsult(status) {
+  const { p, o } = chosen();
+  const rec = { id: state.client.phone.replace(/\D/g, "") + "-" + new Date().toLocaleDateString("en-CA"), date: new Date().toLocaleDateString("en-US"), name: state.client.name.trim(), phone: state.client.phone,
+    type: state.client.type, provider: state.provider.trim(), goals: state.goals.map(g => goal(g).t).join(", "), plan: planText(), option: optionName(p), total: Math.round(o.total), next: state.next, status };
+  const log = store.get("vivid.log.v1", []).filter(r => r.id !== rec.id); log.push(rec);
+  if (store.set("vivid.log.v1", log)) { state.status = status; toast(status === "closed" ? "Saved as a closed sale" : "Saved for follow-up"); }
+  else toast("This browser would not save. Create the packet instead.");
+}
+function copyLog() {
+  const log = store.get("vivid.log.v1", []);
+  const head = ["Date", "Name", "Phone", "Type", "Provider", "Goals", "Plan", "Option", "12-mo total", "Next visit", "Status"];
+  const rows = log.map(r => [r.date, r.name, r.phone, r.type, r.provider, r.goals, r.plan, r.option, r.total, r.next, r.status].map(v => String(v == null ? "" : v).replace(/\t/g, " ")).join("\t"));
+  const text = [head.join("\t")].concat(rows).join("\n");
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast("Copied. Paste into a spreadsheet."), () => toast("Copy was blocked in this browser."));
+}
+
+/* ===================== PDF packet ===================== */
+function pdfSafe(s) { return String(s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u2212/g, "-").replace(/\u2013|\u2014/g, "-").replace(/\u00B7/g, "|").replace(/[^\x00-\xFF]/g, ""); }
+function buildPdf() {
+  const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: "pt", format: "letter" });
+  const W = 612, H = 792, M = 54, CW = W - M * 2; let y = 0;
+  const bronze = [143, 98, 56], ink = [30, 27, 24], mute = [111, 102, 93], rule = [226, 215, 201];
+  const { p, o } = chosen();
+  const need = h => { if (y + h > H - 60) { doc.addPage(); y = M; } };
+  const text = (s, opt) => { opt = opt || {}; doc.setFont(opt.font || "helvetica", opt.style || "normal"); doc.setFontSize(opt.size || 10.5); doc.setTextColor(...(opt.color || ink));
+    const lines = doc.splitTextToSize(pdfSafe(s), opt.w || CW), lh = (opt.size || 10.5) * 1.38;
+    for (const ln of lines) { need(lh); doc.text(ln, opt.x || M, y + (opt.size || 10.5)); y += lh; } y += opt.after || 0; };
+  const h2 = s => { y += 12; need(40); doc.setDrawColor(...rule); doc.line(M, y, W - M, y); y += 12; text(s.toUpperCase(), { size: 9, style: "bold", color: bronze, after: 4 }); };
+  const pair = (a, b, bold) => { need(17); doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(10.5); doc.setTextColor(...ink);
+    const la = doc.splitTextToSize(pdfSafe(a), CW - 110); doc.text(la, M, y + 10.5); doc.text(pdfSafe(b), W - M, y + 10.5, { align: "right" }); y += la.length * 14.5 + 2; };
+
+  // header band
+  doc.setFillColor(246, 241, 234); doc.rect(0, 0, W, 128, "F");
+  doc.setFont("times", "bold"); doc.setFontSize(20); doc.setTextColor(...ink); doc.text("V I V I D C E N T R E", M, 54);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...mute); doc.text("YOUR PERSONAL TREATMENT PLAN", M, 70);
+  doc.setFont("times", "normal"); doc.setFontSize(24); doc.setTextColor(...ink); doc.text(pdfSafe(state.client.name.trim() || "Your plan"), M, 104);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(...mute);
+  doc.text(pdfSafe(new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) + (state.provider.trim() ? "  |  Prepared with " + state.provider.trim() : "")), W - M, 104, { align: "right" });
+  y = 138;
+
+  h2("What you want to see");
+  state.goals.forEach((g, i) => text((i + 1) + ".  " + goal(g).t + "  -  " + goal(g).d, { after: 1 }));
+
+  h2("Your 12-month plan");
+  planIds().forEach(id => pair(SERVICES[id].name + "  x " + state.plan[id] + "   (" + timing(id, state.plan[id]) + ")", money(state.plan[id] * SERVICES[id].price)));
+  pair("Regular price, 12 months", money(p.list), true);
+
+  h2("Your investment: " + optionName(p));
+  o.lines.forEach(l => pair(l.label, l.incl ? "Included" : (l.amt < 0 ? "-" + money(-l.amt) : money(l.amt))));
+  pair("12-month total", money(o.total), true);
+  if (p.list - o.total > 0) pair("Saved against regular pricing", money(p.list - o.total));
+  y += 4;
+  if (state.option === "membership") text("Membership is " + money(MEMBERSHIP.monthly) + " per month and includes: " + MEMBERSHIP.perks.join("; ") + ". Extras are billed when used. Written terms and cancellation policy are provided at enrollment.", { size: 9.5, color: mute });
+  else text("Also available: " + (p.needsMem ? MEMBERSHIP.bodyName : MEMBERSHIP.name) + " membership at " + money(MEMBERSHIP.monthly) + " per month (" + money(p.mem.total) + " for this plan over 12 months). Monthly payments are available through Cherry.", { size: 9.5, color: mute });
+
+  h2("What the research shows");
+  for (const [gid, k] of evidenceCards().cards) { const e = EVIDENCE[k];
+    need(60); text(e.use + ":  " + e.stat + "  " + e.what + ".", { style: "bold", after: 1 }); text(e.more, { size: 9.5, color: mute, after: 1 });
+    if (e.src.length) text("Source: " + e.src.map(s => s[0]).join("; "), { size: 8.5, color: mute, after: 6 }); else y += 6; }
+  text("These are typical results from published studies. Individual results vary and are not guaranteed.", { size: 9, style: "italic", color: mute });
+
+  const care = planIds().filter(id => AFTERCARE[id] && id !== "hmn" || id === "hmn");
+  if (care.length) { h2("Care notes"); const done = new Set();
+    care.forEach(id => { const key = id === "hmn" ? "mn" : id; if (done.has(key) || !AFTERCARE[key]) return; done.add(key);
+      need(40); text(SERVICES[id].short, { style: "bold", after: 0 }); AFTERCARE[key].forEach(t => text("-  " + t, { size: 9.5, x: M + 8, w: CW - 8, color: mute })); y += 4; }); }
+  const around = planIds().filter(id => svcStatus(id).st === "caution");
+  if (around.length) { h2("We will plan around"); around.forEach(id => text(SERVICES[id].short + ": " + svcStatus(id).why.join("; "), { size: 9.5 })); }
+
+  h2("Next steps");
+  if (state.next) { const d = new Date(state.next + "T12:00:00"); text("Your next visit: " + d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }), { style: "bold" }); }
+  text("Injectables and prescription treatments require an exam with a medical provider before treatment. Your provider confirms the final plan at each visit.");
+  text("Questions? Call or text " + CLINIC.phone + ".   " + CLINIC.address, { after: 6 });
+  text("This plan is an estimate based on prices on the date above and is not a medical record or a guarantee of results.", { size: 8.5, color: mute });
+
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...mute); doc.text("VIVIDCENTRE  |  " + CLINIC.phone + "  |  Page " + i + " of " + n, W / 2, H - 30, { align: "center" }); }
+  return doc;
+}
+async function makePacket() {
+  if (!window.jspdf) { toast("The PDF tool is still loading. Check the connection and try again."); return; }
+  let blob, name;
+  try { blob = buildPdf().output("blob"); name = "Vivid Plan - " + (state.client.name.trim().replace(/[^A-Za-z0-9 _-]/g, "") || "Client") + ".pdf"; }
+  catch (e) { toast("Could not build the PDF."); return; }
+  state.checks.packet = true; render();
+  const file = new File([blob], name, { type: "application/pdf" });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Your Vivid plan" }); return; } }
+  catch (e) { if (e && e.name === "AbortError") return; }
+  try { const dl = window.claude && window.claude.use ? await Promise.race([window.claude.use("downloads"), new Promise(r => setTimeout(() => r(null), 2500))]) : null;
+    if (dl) { await dl.save({ filename: name, data: blob }); return; } } catch (e) {}
+  try { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast("Packet downloaded."); }
+  catch (e) { toast("Sharing is blocked in this preview. It works in Safari on the clinic site."); }
+}
+
+/* ===================== events ===================== */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act, v = el.dataset.v, id = el.dataset.id;
+  if (a === "unsheet") { if (e.target !== el && !e.target.closest('.x')) return; state.sheet = ""; return renderSheet(); }
+  if (a === "sheet") { state.sheet = el.dataset.sheet; return renderSheet(); }
+  if (a === "next") { if (!canNext()) return; if (state.step === 6) return reset(); state.step++; }
+  else if (a === "back") state.step = Math.max(0, state.step - 1);
+  else if (a === "go") state.step = +v;
+  else if (a === "type") { state.client.type = v; }
+  else if (a === "goal") { const i = state.goals.indexOf(id); i > -1 ? state.goals.splice(i, 1) : state.goals.push(id); }
+  else if (a === "when") state.when = state.when === v ? "" : v;
+  else if (a === "flag") { const i = state.flags.indexOf(id); i > -1 ? state.flags.splice(i, 1) : state.flags.push(id); state.cleared = false; }
+  else if (a === "clear") { state.flags = []; state.cleared = true; }
+  else if (a === "qty") { ensurePlan(); if (svcStatus(id).st === "block") return; const max = id === "glp" ? 12 : id === "kit" ? 4 : 24; state.plan[id] = Math.max(0, Math.min(max, (state.plan[id] || 0) + +el.dataset.d)); if (!state.plan[id]) delete state.plan[id]; state.option = ""; state.status = ""; }
+  else if (a === "option") { state.option = v; state.status = ""; }
+  else if (a === "check") state.checks[id] = !state.checks[id];
+  else if (a === "pdf") return makePacket();
+  else if (a === "save") { saveConsult(v); }
+  else if (a === "copylog") return copyLog();
+  else if (a === "reset") return reset();
+  const keepScroll = ["goal", "when", "flag", "clear", "qty", "option", "check", "type", "save"].includes(a), top = $("#main").scrollTop;
+  render(); $("#main").scrollTop = keepScroll ? top : 0;
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.id === "f-name") state.client.name = t.value;
+  else if (t.id === "f-phone") { t.value = fmtPhone(t.value); state.client.phone = t.value; }
+  else if (t.id === "f-prov") { state.provider = t.value; store.set("vivid.provider", t.value); }
+  else if (t.id === "f-next") state.next = t.value;
+  else if (t.dataset.price) {
+    const n = Math.max(0, parseInt(t.value.replace(/\D/g, ""), 10) || 0), k = t.dataset.price, saved = store.get("vivid.prices.v1", {});
+    saved.services = saved.services || {}; saved.packages = saved.packages || {};
+    if (k === "monthly") { MEMBERSHIP.monthly = n; saved.monthly = n; }
+    else if (k[0] === "s") { SERVICES[k.slice(2)].price = n; saved.services[k.slice(2)] = n; }
+    else { PACKAGES.find(p => p.id === k.slice(2)).price = n; saved.packages[k.slice(2)] = n; }
+    store.set("vivid.prices.v1", saved); $("#view").innerHTML = VIEWS[state.step](); renderFoot(); return;
+  } else return;
+  renderFoot();
+});
+function reset() { const prov = state.provider; state = { step: 0, client: { name: "", phone: "", type: "new" }, provider: prov, goals: [], when: "", flags: [], cleared: false, plan: {}, planFor: "", option: "", next: "", checks: {}, status: "", sheet: "" }; render(); $("#main").scrollTop = 0; }
+
+/* Keep the consult if the page is republished while it is open. Health answers are left out on purpose. */
+function start(d) { if (d && d.client) { state = Object.assign(state, d, { flags: [], cleared: false, sheet: "" }); if (state.step > 2) state.step = 2; } render(); }
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => { const s = Object.assign({}, state); delete s.flags; return s; });
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+</script>
+</body>
+</html>
