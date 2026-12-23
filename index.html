@@ -506,6 +506,7 @@ main{padding-top:20px;padding-bottom:28px}
 .cmp b{font-weight:500;font-size:15px}
 .cmp .hi{color:var(--ink)} .cmp .hi b{font-size:20px;font-weight:600;letter-spacing:-.01em}
 .cmp small{font-size:12px;font-weight:400;color:var(--muted);letter-spacing:0;margin-left:4px} .cmp s{color:var(--muted)}
+.pervisit{margin:8px 0 0;font-size:13.5px;line-height:1.4;font-weight:500}
 .savebox{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 12px;padding:12px 14px;margin-bottom:8px;background:var(--good);color:#fff}
 .savebox span{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:500}
 .savebox b{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1;grid-row:span 2;align-self:center}
@@ -1068,7 +1069,8 @@ function vOptions() {
   const memName = MEMBERSHIP.name, sel = k => state.option === k;
   const li = l => `<li><span>${l.label}</span><span class="num">${l.quote ? "Quoted at visit" : l.incl ? "Included" : (l.amt < 0 ? "−" + money(-l.amt) : money(l.amt))}</span></li>`;
   const pick = (k, label, small) => `<button class="btn ${sel(k) ? "" : "ghost"} ${small ? "small" : ""}" data-act="option" data-v="${k}">${sel(k) ? "Selected" : label}</button>`;
-  const keep = p.list - p.mem.total, pct = p.list ? Math.round(keep / p.list * 100) : 0;   // regular price for this exact plan, against the member price
+  const rxCost = (state.plan.glp || 0) * SERVICES.glp.price, base = p.list - rxCost;    // medication is a separate cost, so the percentage is on treatments
+  const keep = p.list - p.mem.total, pct = base > 0 ? Math.round(keep / base * 100) : 0;   // regular price for this exact plan, against the member price
   const coreN = planIds().filter(id => SERVICES[id].member).reduce((t, id) => t + state.plan[id], 0), coreIn = Math.min(coreN, MEMBERSHIP.visitsPerYear);
   const coreValue = planIds().filter(id => SERVICES[id].member).flatMap(id => new Array(state.plan[id]).fill(SERVICES[id].price)).sort((a, b) => b - a).slice(0, MEMBERSHIP.visitsPerYear).reduce((t, v) => t + v, 0);
   const versus = t => t - p.mem.total > 0 ? money(t - p.mem.total) + " more than " + memName : t - p.mem.total < 0 ? money(p.mem.total - t) + " less than " + memName : "Same as " + memName;
@@ -1106,10 +1108,11 @@ function vOptions() {
         <span class="tag gold">${p.best === "membership" ? "Recommended for this plan" : "Membership"}</span>
         <h2>${memName} Membership</h2>
         <div class="big num">${money(MEMBERSHIP.monthly)}<span> / month</span></div>
+        <p class="pervisit num">A single RF, microneedling or cavitation visit is ${money(SERVICES.rf.price)}. Members pay ${money(MEMBERSHIP.monthly)}: ${Math.round((1 - MEMBERSHIP.monthly / SERVICES.rf.price) * 100)}% less, every month.</p>
         <ul class="perks">${MEMBERSHIP.perks.map(t => `<li>${t}</li>`).join("")}</ul>
       </div>
       <div class="memmain">
-        ${keep > 0 ? `<div class="savebox"><span>You save with membership</span><b class="num">${money(keep)}</b><small class="num">${pct}% off this plan over 12 months</small></div>` : ""}
+        ${keep > 0 ? `<div class="savebox"><span>You save with membership</span><b class="num">${money(keep)}</b><small class="num">${pct}% off your treatments over 12 months${rxCost ? " · medication billed separately" : ""}</small></div>` : ""}
         <div class="cmp">
           <div><span>Without membership, at regular price</span><b class="num"><s>${money(p.list)}</s> <small>${money(p.list / 12)}/mo</small></b></div>
           <div class="hi"><span>As a ${memName} member</span><b class="num">${money(p.mem.total)} <small>${money(p.mem.total / 12)}/mo</small></b></div>
