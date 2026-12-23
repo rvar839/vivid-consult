@@ -878,9 +878,9 @@ function listTotal(counts) { let t = 0; for (const id in counts) t += counts[id]
 
 const pricedIds = () => planIds().filter(id => !SERVICES[id].quote);
 const quoteIds = () => planIds().filter(id => SERVICES[id].quote);
-function addQuotes(lines) { quoteIds().forEach(id => lines.push({ label: SERVICES[id].short, amt: 0, quote: true })); return lines; }
+function addQuotes(lines) { quoteIds().forEach(id => lines.push({ id, label: SERVICES[id].short, amt: 0, quote: true })); return lines; }
 function pricePayg() {
-  const lines = pricedIds().map(id => ({ label: SERVICES[id].short + " × " + state.plan[id], amt: state.plan[id] * SERVICES[id].price }));
+  const lines = pricedIds().map(id => ({ id, n: state.plan[id], label: SERVICES[id].short + " × " + state.plan[id], amt: state.plan[id] * SERVICES[id].price }));
   let total = listTotal(state.plan), intro = null;
   if (state.client.type === "new") {
     const id = planIds().find(i => SERVICES[i].intro);
@@ -901,7 +901,7 @@ function pricePackage() {
   }
   const lines = used.map(p => ({ label: p.name, amt: p.price }));
   let rest = 0;
-  for (const id of ORDER) if (rem[id] > 0 && !SERVICES[id].quote) { const a = rem[id] * SERVICES[id].price; rest += a; lines.push({ label: SERVICES[id].short + " × " + rem[id], amt: a }); }
+  for (const id of ORDER) if (rem[id] > 0 && !SERVICES[id].quote) { const a = rem[id] * SERVICES[id].price; rest += a; lines.push({ id, n: rem[id], label: SERVICES[id].short + " × " + rem[id], amt: a }); }
   const prepaid = used.reduce((s, p) => s + p.price, 0);
   return { key: "package", total: prepaid + rest, lines: addQuotes(lines), used, today: prepaid, rest };
 }
@@ -915,11 +915,11 @@ function priceMember() {
   const cov = {}; covered.forEach(id => cov[id] = (cov[id] || 0) + 1);
   const ovr = {}; over.forEach(id => ovr[id] = (ovr[id] || 0) + 1);
   let extras = 0;
-  for (const id in cov) lines.push({ label: SERVICES[id].short + " × " + cov[id], amt: 0, incl: true });
+  for (const id in cov) lines.push({ id, n: cov[id], label: SERVICES[id].short + " × " + cov[id], amt: 0, incl: true });
   for (const id of pricedIds()) {
     const s = SERVICES[id]; let n = s.member ? (ovr[id] || 0) : state.plan[id]; if (!n) continue;
     const unit = s.memberOff ? s.price * (1 - s.memberOff) : s.price, a = n * unit; extras += a;
-    lines.push({ label: s.short + " × " + n + (s.memberOff ? " (" + Math.round(s.memberOff * 100) + "% off)" : ""), amt: a });
+    lines.push({ id, n, label: s.short + " × " + n + (s.memberOff ? " (" + Math.round(s.memberOff * 100) + "% off)" : ""), amt: a });
   }
   return { key: "membership", total: fee + extras, lines: addQuotes(lines), used: covered.length, left: MEMBERSHIP.visitsPerYear - covered.length, today: MEMBERSHIP.monthly, fee, extras };
 }
@@ -1331,19 +1331,24 @@ function drawPacket(doc, k, maxEv, opts) {   // one letter page; k scales the ty
     y = put((all.length > cards.length ? (all.length - cards.length) + " more reviewed in your consult. " : "") + "Typical results from published studies. Individual results vary and are not guaranteed.", M, CW, { size: 7.5, style: "italic", color: mute });
   }
 
-  // recommended plan
+  // recommended plan: one table (treatment, when, cost) and one summary line
   section("Recommended plan");
   set(13, "bold"); doc.text(pdfSafe(optionName(p)), M, y + 11 * k);
-  set(13, "bold"); doc.text(pdfSafe(money(o.total) + " for 12 months"), W - M, y + 11 * k, { align: "right" }); y += 18 * k;
-  if (state.option === "membership") y = put(money(MEMBERSHIP.monthly) + " a month. " + MEMBERSHIP.perks.join("; ") + ".", M, CW, { size: 8.5, color: mute }) + 5 * k;
-  else y += 2 * k;
-  ya = y; yb = y;
-  planIds().forEach(id => { ya = put(SERVICES[id].short + " x " + state.plan[id] + "   " + timing(id, state.plan[id]).toLowerCase(), M, colW, { y: ya, size: 9 }) + 1.5 * k; });
-  const pair = (a2, b2, o2) => { put(b2, x2, colW, Object.assign({ y: yb, size: 9, right: true }, o2)); yb = put(a2, x2, colW - 80, Object.assign({ y: yb, size: 9 }, o2)) + 1.5 * k; };
-  o.lines.forEach(l => pair(l.label, l.quote ? "Quoted at visit" : l.incl ? "Included" : (l.amt < 0 ? "-" + money(-l.amt) : money(l.amt))));
-  pair("12-month total", money(o.total), { style: "bold" });
-  if (state.option !== "payg" && p.payg.total - o.total > 0) { pair("Same plan as single visits", money(p.payg.total), { color: mute }); pair("You keep", money(p.payg.total - o.total), { style: "bold" }); }
-  y = Math.max(ya, yb);
+  if (state.option === "membership") { set(11, "normal"); doc.text(pdfSafe(money(MEMBERSHIP.monthly) + " a month"), W - M, y + 11 * k, { align: "right" }); }
+  y += 19 * k;
+  if (state.option === "membership") y = put("One core treatment every month, plus member pricing on injectables and skincare.", M, CW, { size: 8.5, color: mute }) + 4 * k;
+  const t1 = 218, t2 = 200, tx2 = M + t1 + 12, tx3 = tx2 + t2 + 12, t3 = W - M - tx3;
+  doc.setCharSpace(0.9); set(6.5, "bold", mute); doc.text("TREATMENT", M, y + 7 * k); doc.text("WHEN", tx2, y + 7 * k); doc.text("COST", W - M - 4, y + 7 * k, { align: "right" }); doc.setCharSpace(0);
+  y += 11 * k; rule(y, line); y += 3 * k;
+  const trow = (a2, b2, c2) => { const e1 = put(a2, M, t1, { size: 9 }), e2 = put(b2, tx2, t2, { size: 9, color: mute }); put(c2, tx3, t3, { size: 9, right: true }); y = Math.max(e1, e2) + 1.5 * k; };
+  if (state.option === "membership") trow("Membership", "12 months at " + money(MEMBERSHIP.monthly), money(o.fee));
+  o.lines.filter(l => !(state.option === "membership" && !l.id && l.amt === o.fee)).forEach(l => trow(l.label, l.id ? timing(l.id, l.n || state.plan[l.id]) : l.amt < 0 ? "One time" : "Paid today", l.quote ? "Quoted at visit" : l.incl ? "Included" : (l.amt < 0 ? "-" + money(-l.amt) : money(l.amt))));
+  y += 3 * k; rule(y, line); y += 6 * k;
+  const keep = state.option !== "payg" ? p.payg.total - o.total : 0, cells = [["12-month total", money(o.total)]];
+  if (keep > 0) cells.push(["Same plan as single visits", money(p.payg.total)], ["You keep", money(keep)]);
+  cells.forEach((c, i) => { const cx = M + i * (CW / 3); doc.setCharSpace(0.9); set(6.5, "bold", mute); doc.text(pdfSafe(c[0].toUpperCase()), cx, y + 7 * k); doc.setCharSpace(0);
+    set(13, i === 1 ? "normal" : "bold", i === 1 ? mute : ink); doc.text(pdfSafe(c[1]), cx, y + 23 * k); });
+  y += 27 * k;
 
   // other prescriptions
   const rx = rxSuggest();
