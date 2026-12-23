@@ -488,6 +488,33 @@ main{padding-top:20px;padding-bottom:28px}
 .rec .meta,.rec .kv{font-size:13px}
 .rec .meta{margin:2px 0 6px}
 .sheet h2{font-size:22px;font-weight:400}
+/* plan sections + membership offer */
+.sect.split{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.sect.split span:last-child{color:var(--muted);letter-spacing:.12em;text-align:right}
+.rows{border-color:var(--line)}
+.mem{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);border-color:var(--ink)}
+.mem.on{box-shadow:0 0 0 1px var(--ink)}
+.memside{padding:18px 20px;background:var(--sunk);border-right:1px solid var(--line)}
+.memmain{padding:18px 20px;display:flex;flex-direction:column}
+.mem h2{font-size:18px;font-weight:500;letter-spacing:-.01em;margin:10px 0 2px}
+.mem .big{font-size:28px;font-weight:500;letter-spacing:-.02em;line-height:1.1}
+.mem .big span{font-size:13px;font-weight:400;letter-spacing:0;color:var(--muted)}
+.perks{list-style:none;padding:0;margin:12px 0 0;font-size:14px}
+.perks li{position:relative;padding:5px 0 5px 22px}
+.perks li::before{content:"✓";position:absolute;left:0;font-weight:600}
+.cmp div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:6px 0;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line)}
+.cmp b{font-weight:500;font-size:15px}
+.cmp .hi{color:var(--ink)} .cmp .hi b{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.cmp .keep{color:var(--good);border-bottom:0} .cmp .keep b{font-weight:600}
+.lines{list-style:none;padding:0;margin:8px 0 14px;font-size:13px;color:var(--muted)}
+.lines li{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.lines li span:last-child{white-space:nowrap;color:var(--ink)}
+.mem .btn{margin-top:auto}
+.alt .row{grid-template-columns:minmax(0,1fr) auto auto}
+.alt .row.on{background:var(--sunk)}
+.alt .row .amt{min-width:150px}
+@media (max-width:820px){.mem{grid-template-columns:1fr} .memside{border-right:0;border-bottom:1px solid var(--line)}}
+@media (max-width:560px){.alt .row{grid-template-columns:1fr auto} .alt .row .amt{grid-column:auto;display:block;text-align:right;min-width:0} .alt .row .btn{grid-column:1/-1}}
 /* research: one compact table, grouped by goal */
 .evtable{border-top:1px solid var(--ink)}
 .evrow{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,250px);column-gap:20px;padding:8px 4px;border-bottom:1px solid var(--line);align-items:start}
@@ -567,13 +594,13 @@ const CLINIC = { name: "VIVIDCENTRE", phone: "(402) 838-2424", address: "1802 N 
 const SERVICES = {
   mn:     { name: "Microneedling + Serum",            short: "Microneedling", price: 350, unit: "session", member: true,  intro: 199, gap: 1,    medical: false },
   hmn:    { name: "Hydrinity Microneedling + Kit",    short: "Hydrinity MN",  price: 450, unit: "session", member: false, gap: 1,    medical: false },
-  peel:   { name: "VI Chemical Peel",                 short: "VI Peel",       price: 350, unit: "peel",    member: true,  intro: 199, gap: 1,    medical: false },
+  peel:   { name: "VI Chemical Peel",                 short: "VI Peel",       price: 350, unit: "peel",    member: false,  intro: 199, gap: 1,    medical: false },
   rf:     { name: "Radiofrequency (RF) Facial",       short: "RF Facial",     price: 350, unit: "session", member: true,  gap: 1,    medical: false },
   cav:    { name: "Body Cavitation / Contouring",     short: "Cavitation",    price: 350, unit: "session", member: true,  intro: 199, gap: 0.25, medical: false },
-  lymph:  { name: "Lymphatic Facial",                 short: "Lymphatic",     price: 180, unit: "session", member: true,  gap: 1,    medical: false },
+  lymph:  { name: "Lymphatic Facial",                 short: "Lymphatic",     price: 180, unit: "session", member: false,  gap: 1,    medical: false },
   hydro:  { name: "HydroDiamond + Hydrinity",         short: "HydroDiamond",  price: 225, unit: "session", member: true,  gap: 1,    medical: false },
   tox:    { name: "Neuromodulator (Botox 50u / Daxxify 100u)", short: "Botox / Daxxify", price: 600, unit: "treatment", member: false, memberOff: 0.40, gap: "even", medical: true },
-  filler: { name: "Filler",                           short: "Filler",        price: 700, unit: "syringe", member: false, gap: 0,    medical: true },
+  filler: { name: "Filler",                           short: "Filler",        price: 700, unit: "syringe", member: false, memberOff: 0.15, gap: 0,    medical: true },
   red:    { name: "Red Light Therapy (add-on)",       short: "Red light",     price: 20,  unit: "add-on",  member: false, gap: 1,    medical: false },
   glp:    { name: "Weight-management medication",     short: "GLP-1 medication", price: 179, unit: "month", member: false, gap: 1,   medical: true, needsMembership: true },
   kit:    { name: "Vivid Skincare Kit (5 products)",  short: "Skincare kit",  price: 442, unit: "kit",     member: false, memberOff: 0.10, gap: 0, medical: false, retail: true },
@@ -594,8 +621,10 @@ const SERVICES = {
 };
 const ORDER = ["tox","filler","mn","hmn","peel","rf","lymph","hydro","red","cav","glp","kit","brow","lash","lipb","visit","micro","jawbx","mig","nad","serm","trt","hairrx","acnerx","spot"];
 
-const MEMBERSHIP = { name: "Vivid Glow", bodyName: "Vivid Glow + Body", monthly: 289, visitsPerYear: 12,
-  perks: ["One core treatment every month", "40% off Botox and Daxxify", "10% off skincare"] };
+/* Membership: one core treatment a month, rotating RF, microneedling, HydroDiamond and cavitation (the services marked member: true). */
+const MEMBERSHIP = { name: "Vivid Glow", bodyName: "Vivid Glow + Body", monthly: 249, visitsPerYear: 12,
+  perks: ["One core treatment every month: RF, microneedling, HydroDiamond or cavitation", "40% off Botox and Daxxify", "15% off filler", "10% off skincare"] };
+const CORE_FILL = ["hydro", "mn", "rf"];       // monthly care added to a face, skin or body plan until the year has 12 core visits
 
 const PACKAGES = [
   { id: "mn8",   name: "Microneedling × 8",        items: { mn: 8 },                                   price: 1900 },
@@ -782,6 +811,12 @@ function recommend() {              // build the starting plan from goals + safe
   }
   if (state.when === "event" && plan.tox > 1 && !state.goals.includes("lines") && !state.goals.includes("jaw")) plan.tox = 1;
   for (const id in plan) if (svcStatus(id).st === "block") delete plan[id];
+  /* A face, skin or body plan runs as monthly care: top the core treatments up to one a month, which is what the membership delivers. */
+  if (state.goals.some(g => ["Face", "Skin", "Body and weight"].includes(goal(g).area))) {
+    const fill = CORE_FILL.filter(id => svcStatus(id).st !== "block");
+    let n = Object.keys(plan).filter(id => SERVICES[id].member).reduce((t, id) => t + plan[id], 0);
+    for (let i = 0; fill.length && n < MEMBERSHIP.visitsPerYear; i++, n++) { const id = fill[i % fill.length]; plan[id] = (plan[id] || 0) + 1; }
+  }
   return plan;
 }
 function ensurePlan() {
@@ -853,7 +888,16 @@ function priceAll() {
 }
 
 /* ===================== schedule ===================== */
+function coreMonths() {             // month for each core visit when the year's core visits fit one a month; otherwise null
+  const ids = planIds().filter(id => SERVICES[id].member), total = ids.reduce((t, id) => t + state.plan[id], 0);
+  if (!total || total > 12) return null;
+  const left = {}, m = {}, seq = []; ids.forEach(id => { left[id] = state.plan[id]; m[id] = new Array(12).fill(0); });
+  while (seq.length < total) for (const id of ids) if (left[id] > 0) { left[id]--; seq.push(id); }
+  seq.forEach((id, i) => m[id][Math.floor(i * 12 / total)]++);
+  return m;
+}
 function schedule(id, n) {
+  const cm = SERVICES[id].member && coreMonths(); if (cm && cm[id]) return cm[id];
   const m = new Array(12).fill(0), gap = SERVICES[id].gap;
   for (let i = 0; i < n; i++) { const k = gap === "even" ? Math.floor(i * 12 / n) : Math.min(11, Math.floor(i * gap)); m[k]++; }
   return m;
@@ -865,6 +909,7 @@ function timing(id, n) {
   if (id === "glp") return "Monthly, with a provider check-in";
   if (id === "kit") return "Start now, daily at home";
   if (id === "filler") return n > 1 ? "Staged by your injector" : "One visit";
+  if (SERVICES[id].member && coreMonths()) return "In your monthly rotation";
   if (g === "even") return n > 1 ? "About every " + Math.round(12 / n) + " months" : "One visit";
   if (g < 1) return "About weekly";
   return n > 1 ? "About every 4 weeks" : "One visit";
@@ -946,19 +991,28 @@ function vPlan() {
   ensurePlan();
   const ids = planIds();
   const held = ORDER.filter(id => svcStatus(id).st === "block" && state.goals.some(g => goal(g).rx[id]));
-  const rows = ids.map(id => { const s = SERVICES[id], n = state.plan[id], st = svcStatus(id), why = whyFor(id);
+  const row = id => { const s = SERVICES[id], n = state.plan[id], st = svcStatus(id), why = whyFor(id);
+    const memNote = s.memberOff ? " · member " + money(s.price * (1 - s.memberOff)) : "";
     return `<div class="row"><div><div class="nm">${s.name} ${s.medical ? '<span class="tag">Medical exam first</span>' : ""} ${st.st === "caution" ? '<span class="tag warn">Plan around</span>' : ""}</div>
-      <div class="why">${why.length ? "For: " + why.slice(0, 2).join("; ").toLowerCase() + (why.length > 2 ? " and more" : "") : "Added by your provider"} · ${timing(id, n)}${st.st === "caution" ? " · " + esc(st.why.join("; ")) : ""}</div></div>
+      <div class="why">${why.length ? "For: " + why.slice(0, 2).join("; ").toLowerCase() + (why.length > 2 ? " and more" : "") : s.member ? "Monthly care to build and hold your results" : "Added by your provider"} · ${timing(id, n)}${st.st === "caution" ? " · " + esc(st.why.join("; ")) : ""}</div></div>
       <div class="stepper"><button data-act="qty" data-id="${id}" data-d="-1" aria-label="Fewer ${s.short}">−</button><output class="num">${n}</output><button data-act="qty" data-id="${id}" data-d="1" aria-label="More ${s.short}">+</button></div>
-      <div class="amt num">${s.quote ? 'Quoted<small>at medical visit</small>' : money(n * s.price) + "<small>" + money(s.price) + " per " + s.unit + "</small>"}</div></div>`; }).join("");
+      <div class="amt num">${s.quote ? 'Quoted<small>at medical visit</small>' : money(n * s.price) + "<small>" + money(s.price) + " per " + s.unit + memNote + "</small>"}</div></div>`; };
+  const core = ids.filter(id => SERVICES[id].member), disc = ids.filter(id => SERVICES[id].memberOff), rest = ids.filter(id => !SERVICES[id].member && !SERVICES[id].memberOff);
+  const coreN = core.reduce((t, id) => t + state.plan[id], 0), inMem = Math.min(coreN, MEMBERSHIP.visitsPerYear);
+  const block = (label, note, list) => list.length ? `<div class="sect split"><span>${label}</span><span>${note}</span></div><div class="card rows">${list.map(row).join("")}</div>` : "";
   const heldRows = held.map(id => `<div class="row held"><div><div class="nm">${SERVICES[id].name}</div><div class="why">On hold · ${esc(svcStatus(id).why.join("; "))} · needs medical provider sign-off</div></div><div></div><div></div></div>`).join("");
   const adds = ORDER.filter(id => !state.plan[id]).map(id => `<button class="add" data-act="qty" data-id="${id}" data-d="1" ${svcStatus(id).st === "block" ? "disabled" : ""}>+ ${SERVICES[id].short}</button>`).join("");
   const mo = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
   const cal = ids.filter(id => id !== "kit" && !SERVICES[id].quote).map(id => `<tr><td>${SERVICES[id].short}</td>${schedule(id, state.plan[id]).map(c => `<td>${c ? `<span class="dot">${c > 1 ? c : ""}</span>` : '<span class="nodot"></span>'}</td>`).join("")}</tr>`).join("");
   return `<div class="eyebrow">Step 5 · Your plan</div>
     <h1 class="title">${first() ? esc(first()) + "'s" : "Your"} 12-month plan</h1>
-    <p class="lede">Built from your goals and the research. Adjust anything; the total updates as you go.</p>
-    <div class="card rows">${rows || '<div class="row"><div class="why">No treatments yet. Add one below.</div></div>'}${heldRows}</div>
+    <p class="lede">One treatment a month to build and hold results, plus the injectables and extras for your goals. Adjust anything; the total updates as you go.</p>
+    ${block("Monthly treatments", inMem + " of " + coreN + " included with " + MEMBERSHIP.name, core)}
+    ${block("Injectables and skincare", "Member pricing with " + MEMBERSHIP.name, disc)}
+    ${block(core.length || disc.length ? "Also in your plan" : "Your treatments", "", rest)}
+    ${!ids.length ? '<div class="card rows"><div class="row"><div class="why">No treatments yet. Add one below.</div></div></div>' : ""}
+    ${heldRows ? `<div class="card rows" style="margin-top:12px">${heldRows}</div>` : ""}
+    ${core.length || disc.length ? `<div class="hint"><b>${MEMBERSHIP.name}, ${money(MEMBERSHIP.monthly)} a month.</b> ${inMem ? "Covers " + inMem + " of the monthly treatments above" : "Adds a core treatment every month"}${disc.length ? ", and takes " + disc.map(id => Math.round(SERVICES[id].memberOff * 100) + "% off " + SERVICES[id].short).join(", ") : ""}. The next step shows both prices side by side.</div>` : ""}
     <div class="sect">Add a treatment</div><div class="adds">${adds}</div>
     ${cal ? `<div class="sect">Month by month</div><div class="card cal"><table><thead><tr><th>Month</th>${mo.map(m => `<th>${m}</th>`).join("")}</tr></thead><tbody>${cal}</tbody></table></div>` : ""}`;
 }
@@ -966,28 +1020,43 @@ function vPlan() {
 function vOptions() {
   ensurePlan();
   const p = priceAll(); if (!state.option) state.option = p.best;
-  const memName = p.needsMem ? MEMBERSHIP.bodyName : MEMBERSHIP.name;
+  const memName = p.needsMem ? MEMBERSHIP.bodyName : MEMBERSHIP.name, sel = k => state.option === k;
   const li = l => `<li><span>${l.label}</span><span class="num">${l.quote ? "Quoted at visit" : l.incl ? "Included" : (l.amt < 0 ? "−" + money(-l.amt) : money(l.amt))}</span></li>`;
-  const save = t => p.list - t > 0 ? `<div class="save num">Saves ${money(p.list - t)} against regular pricing</div>` : `<div class="save" style="color:var(--muted);font-weight:500">No saving on this plan</div>`;
-  const card = (key, title, sub, o, big, per) => `<div class="card opt ${state.option === key ? "on" : ""} ${p.best === key ? "best" : ""}">
-      ${p.best === key ? '<span class="tag gold badge">Best fit for this plan</span>' : ""}
-      <h3>${title}</h3><div class="sub">${sub}</div>
-      <div class="big num">${big}</div><div class="per num">${per}</div>
-      ${save(o.total)}<ul>${o.lines.map(li).join("")}</ul>
-      <button class="btn ${state.option === key ? "" : "ghost"} pick" data-act="option" data-v="${key}">${state.option === key ? "Selected" : "Choose this"}</button></div>`;
+  const pick = (k, label, small) => `<button class="btn ${sel(k) ? "" : "ghost"} ${small ? "small" : ""}" data-act="option" data-v="${k}">${sel(k) ? "Selected" : label}</button>`;
+  const keep = p.payg.total - p.mem.total;            // what the same plan costs extra as single visits
+  const versus = t => t - p.mem.total > 0 ? money(t - p.mem.total) + " more than " + memName : t - p.mem.total < 0 ? money(p.mem.total - t) + " less than " + memName : "Same as " + memName;
+  const alt = (k, name, sub, o) => `<div class="row ${sel(k) ? "on" : ""}"><div><div class="nm">${name}</div><div class="why">${sub}</div></div>
+      <div class="amt num">${money(o.total)}<small>${versus(o.total)}</small></div>${pick(k, "Choose", true)}</div>`;
   let hint = "";
-  if (p.mem.left > 0 && !p.needsMem) hint = `<div class="hint"><b>${p.mem.left} member visit${p.mem.left > 1 ? "s" : ""} still open.</b> Membership includes ${MEMBERSHIP.visitsPerYear} treatments a year and this plan uses ${p.mem.used}. Maintenance visits such as a lymphatic or RF facial can fill the rest at no extra cost.</div>`;
+  if (p.mem.left > 0 && !p.needsMem) hint = `<div class="hint"><b>${p.mem.left} member visit${p.mem.left > 1 ? "s" : ""} still open.</b> Membership includes ${MEMBERSHIP.visitsPerYear} treatments a year and this plan uses ${p.mem.used}. Maintenance visits such as HydroDiamond or an RF facial can fill the rest at no extra cost.</div>`;
   if (p.needsMem) hint = `<div class="hint"><b>Medical weight management runs through ${MEMBERSHIP.bodyName}.</b> The membership covers coaching, monthly biometrics and aesthetic credits. Medication is always quoted as its own line and varies with product and dose.</div>`;
   return `<div class="eyebrow">Step 6 · Ways to do this</div>
-    <h1 class="title">Same plan, three ways to pay.</h1>
-    <p class="lede">Regular price for everything in the plan is <b class="num">${money(p.list)}</b> over 12 months.</p>
-    <div class="opts">
-      ${card("membership", memName, MEMBERSHIP.perks.join(" · "), p.mem, money(MEMBERSHIP.monthly) + '<span> /mo</span>', p.mem.extras ? "plus " + money(p.mem.extras) + " in extras · " + money(p.mem.total) + " for the year" : money(p.mem.total) + " for the year")}
-      ${card("package", "Package upfront", p.pkg.used.length ? "Prepay " + p.pkg.used.map(u => u.name).join(" + ") + " at a lower per-session price" : "No current package matches this plan", p.pkg, money(p.pkg.total), p.pkg.used.length ? money(p.pkg.today) + " today" + (p.pkg.rest ? " · " + money(p.pkg.rest) + " as you go" : "") : "paid as you go")}
-      ${card("payg", "Pay as you go", "Each visit at regular price, no commitment", p.payg, money(p.payg.total), "paid visit by visit")}
+    <h1 class="title">Your plan with ${memName}.</h1>
+    <p class="lede">The same 12-month plan, priced as a member and as single visits.</p>
+    <div class="card mem ${sel("membership") ? "on" : ""}">
+      <div class="memside">
+        <span class="tag gold">${p.best === "membership" ? "Recommended for this plan" : "Membership"}</span>
+        <h2>${memName}</h2>
+        <div class="big num">${money(MEMBERSHIP.monthly)}<span> / month</span></div>
+        <ul class="perks">${MEMBERSHIP.perks.map(t => `<li>${t}</li>`).join("")}</ul>
+      </div>
+      <div class="memmain">
+        <div class="cmp">
+          <div><span>Single visits at regular price</span><b class="num">${money(p.payg.total)}</b></div>
+          <div class="hi"><span>With ${memName}, 12 months</span><b class="num">${money(p.mem.total)}</b></div>
+          ${keep > 0 ? `<div class="keep"><span>You keep</span><b class="num">${money(keep)}</b></div>` : ""}
+        </div>
+        <ul class="lines">${p.mem.lines.map(li).join("")}</ul>
+        ${pick("membership", "Choose " + memName)}
+      </div>
     </div>${hint}
-    ${quoteIds().length ? `<p class="note" style="margin-top:14px">Medication and procedure costs for ${quoteIds().map(id => SERVICES[id].short).join(", ")} are quoted at your medical visit and are not in these totals.</p>` : ""}
-    <p class="note" style="margin-top:14px">Monthly payment plans are available through Cherry. Financing changes when you pay, not the price.</p>`;
+    <div class="sect">Other ways to pay</div>
+    <div class="card rows alt">
+      ${alt("payg", "Pay as you go", "Each visit at regular price, no commitment", p.payg)}
+      ${p.pkg.used.length ? alt("package", "Package upfront", "Prepay " + p.pkg.used.map(u => u.name).join(" + ") + " · " + money(p.pkg.today) + " today" + (p.pkg.rest ? ", " + money(p.pkg.rest) + " as you go" : ""), p.pkg) : ""}
+    </div>
+    ${quoteIds().length ? `<p class="note" style="margin-top:12px">Medication and procedure costs for ${quoteIds().map(id => SERVICES[id].short).join(", ")} are quoted at your medical visit and are not in these totals.</p>` : ""}
+    <p class="note" style="margin-top:8px">Monthly payment plans are available through Cherry. Financing changes when you pay, not the price.</p>`;
 }
 
 function chosen() { const p = priceAll(); return { p, o: state.option === "membership" ? p.mem : state.option === "package" ? p.pkg : p.payg }; }
